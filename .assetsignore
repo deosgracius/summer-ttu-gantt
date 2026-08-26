@@ -10,3 +10,6 @@ package-lock.json
 node_modules/
 *.test.js
 vitest.config.*
+*.sql
+db/
+server_verify.cjs
