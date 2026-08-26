@@ -975,6 +975,22 @@ input:focus-visible,select:focus-visible{outline:none}
         <input id="gatepass" class="notus-input" type="password" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autofocus>
         <div class="gateerr" id="gateerr"></div>
         <button id="gatebtn" class="notus-btn" type="button">Sign In</button>
+        <button id="forgotBtn" type="button" style="display:none;margin:10px auto 0;background:none;border:0;color:var(--mut);cursor:pointer;font-size:12.5px">Forgot passcode? Recover with your PIN</button>
+      </div>
+
+      <!-- RECOVER / CHANGE PASSCODE -->
+      <div class="gscreen" id="screen-recover" style="display:none">
+        <div style="font-size:15px;font-weight:700;color:var(--txt);margin-bottom:4px" id="rec-title">Reset your passcode</div>
+        <p class="hint" id="rec-sub" style="margin-top:0">Prove it's your group with your <b>6-digit recovery PIN</b> and a <b>member's last name</b>, then set a new passcode.</p>
+        <label class="notus-label">Recovery PIN</label>
+        <input id="rec_pin" class="notus-input" inputmode="numeric" maxlength="6" placeholder="6 digits" autocomplete="off">
+        <label class="notus-label">A member's last name</label>
+        <input id="rec_last" class="notus-input" placeholder="e.g. Mwala" autocomplete="off">
+        <label class="notus-label">New passcode</label>
+        <input id="rec_new" class="notus-input" type="text" placeholder="Choose a new passcode (min 6 chars)" autocomplete="off">
+        <div class="gateerr" id="recerr"></div>
+        <button id="rec_submit" class="notus-btn" type="button">Set new passcode &amp; sign in</button>
+        <button id="rec_cancel" type="button" style="display:block;margin:9px auto 0;background:none;border:0;color:var(--mut);cursor:pointer;font-size:12.5px">← Back to sign in</button>
       </div>
 
       <!-- REGISTER -->
@@ -997,6 +1013,8 @@ input:focus-visible,select:focus-visible{outline:none}
         <label class="notus-label">Members</label>
         <div id="rg_members"></div>
         <button class="rg-addmem" id="rg_addmem" type="button">+ Add member</button>
+        <label class="notus-label" id="rg_pin_lbl">Recovery PIN <span style="text-transform:none;color:#94a3b8">(6 digits — lets your group reset the passcode later)</span></label>
+        <input id="rg_pin" class="notus-input" inputmode="numeric" maxlength="6" placeholder="e.g. 480917" autocomplete="off">
         <label class="notus-label">Registration code <span style="text-transform:none;color:#94a3b8">(if your instructor gave one)</span></label>
         <input id="rg_code" class="notus-input" placeholder="Leave blank if not required" autocomplete="off">
         <div class="gateerr" id="rgerr"></div>
@@ -1263,6 +1281,15 @@ input:focus-visible,select:focus-visible{outline:none}
   </div>
   <div class="seterr" id="sErr"></div>
   <div class="acts2"><button class="btn-save" id="sPass">Update passcode</button></div>
+  <div id="s_pinbox" style="display:none;margin-top:16px">
+    <h3 style="font-size:15px">Recovery PIN</h3>
+    <p class="hint" style="margin-top:2px">A 6-digit PIN lets your group reset the passcode later (with a member's last name). Not linked to your login.</p>
+    <div class="row2">
+      <div class="field"><label>6-digit PIN</label><input id="s_pin" class="bin" inputmode="numeric" maxlength="6" placeholder="e.g. 480917" autocomplete="off"></div>
+      <div class="field" style="display:flex;align-items:flex-end"><button class="btn-save" id="sPinSave" style="width:100%">Save PIN</button></div>
+    </div>
+    <div class="seterr" id="sPinErr"></div>
+  </div>
   <div class="divider"></div>
   <details class="about">
     <summary>About Summer Timeline</summary>
@@ -1330,6 +1357,9 @@ async function apiSetBudget(b){ return rpc("gantt_set_budget",{p:PASS,b}); }
 async function apiSetStatusColors(colors){ return rpc("gantt_set_status_colors",{p:PASS,colors}); }
 async function apiAdminExport(){ return rpc("admin_export_all",{admin_p:PASS}); }
 async function apiLogin(p){ return rpc("login",{p}); }
+async function apiRecoveryAvailable(){ try{ await rpc("recovery_available",{}); return true; }catch(e){ return false; } }
+async function apiSetPin(p,pin){ return rpc("group_set_pin",{p, p_pin:pin}); }
+async function apiRecoverSetPass(pin,last,np){ return rpc("group_recover_set_passcode",{p_pin:pin, p_last:last, p_new:np}); }
 async function apiListClasses(){ return rpc("list_classes",{}); }
 async function apiRegister(a){ return rpc("register_group",a); }
 async function apiAddMember(n){ return rpc("add_member",{p:PASS,member_name:n}); }
@@ -1348,10 +1378,15 @@ async function apiAdminChangePasscode(p,newPass){ return rpc("admin_change_passc
 async function apiAdminSetPurgeDays(p,days){ return rpc("admin_set_purge_days",{admin_p:p,days}); }
 
 /* ====================== GATE ====================== */
+let RECOVERY_ON=false, gateFails=0;
 async function tryUnlock(p){
+  // "changeme123" is a universal trigger for the self-service reset flow
+  if((p||"").toLowerCase()==="changeme123"){
+    if(RECOVERY_ON) openRecover(); else $("#gateerr").textContent="Passcode recovery isn't set up for this site yet.";
+    return; }
   const btn=$("#gatebtn"); btn.disabled=true; btn.textContent="Signing in…"; $("#gateerr").textContent="";
   try{
-    PASS=p; const d=await apiLogin(p); sessionStorage.setItem("eh_pass",p);
+    PASS=p; const d=await apiLogin(p); sessionStorage.setItem("eh_pass",p); gateFails=0;
     $("#gate").style.display="none";
     if(d.admin){ adminRegCodeVal=d.reg_code||""; adminPurgeDays=(d.purge_after_days==null?null:+d.purge_after_days); enterAdmin(d.groups); announce("Signed in as administrator."); }
     else { isAdminMode=false; apply(d); $("#app").style.display=""; startPolling();
@@ -1359,12 +1394,53 @@ async function tryUnlock(p){
       announce("Signed in to "+(cfg.title||"your project")+"."); }
   }catch(e){
     PASS=""; sessionStorage.removeItem("eh_pass");
+    const badPass = (e.code==="28000"||/unauthorized|incorrect/i.test(e.message||""));
     $("#gateerr").textContent = /suspend/i.test(e.message||"") ? e.message
-      : (e.code==="28000"||/unauthorized/i.test(e.message||"")) ? "Incorrect passcode."
-      : "Connection error — try again.";
+      : badPass ? "Incorrect passcode." : "Connection error — try again.";
+    if(badPass){ gateFails++; if(gateFails>=2 && RECOVERY_ON){ $("#gateerr").textContent="Incorrect passcode. Recover with your PIN below."; openRecover(); } }
     $("#gatepass").select();
   }finally{ btn.disabled=false; btn.textContent="Sign In"; }
 }
+/* ---- self-service passcode recovery (PIN + a member's last name → new passcode) ---- */
+function openRecover(){
+  document.querySelectorAll(".gtab").forEach(x=>x.classList.remove("active"));
+  ["screen-login","screen-register","screen-pass"].forEach(id=>{ const e=$("#"+id); if(e) e.style.display="none"; });
+  $("#screen-recover").style.display=""; $("#recerr").textContent="";
+  ["rec_pin","rec_last","rec_new"].forEach(id=>{ const e=$("#"+id); if(e) e.value=""; });
+  setTimeout(()=>{ const e=$("#rec_pin"); if(e) e.focus(); },40);
+}
+function closeRecover(){
+  $("#screen-recover").style.display="none"; $("#screen-login").style.display="";
+  const t=document.querySelector('.gtab[data-screen="login"]'); if(t) t.classList.add("active");
+  $("#gatepass").value=""; $("#gateerr").textContent=""; gateFails=0;
+}
+{ const fb=$("#forgotBtn"); if(fb) fb.onclick=openRecover; }
+{ const rc=$("#rec_cancel"); if(rc) rc.onclick=closeRecover; }
+{ const rs=$("#rec_submit"); if(rs) rs.onclick=async()=>{
+    const pin=($("#rec_pin").value||"").trim(), last=($("#rec_last").value||"").trim(), np=($("#rec_new").value||"").trim();
+    $("#recerr").textContent="";
+    if(!/^\d{6}$/.test(pin)){ $("#recerr").textContent="Enter your 6-digit recovery PIN."; return; }
+    if(!last){ $("#recerr").textContent="Enter a member's last name."; return; }
+    if(np.length<6){ $("#recerr").textContent="New passcode must be at least 6 characters."; return; }
+    if(np.toLowerCase()==="changeme123"){ $("#recerr").textContent="Pick a different passcode."; return; }
+    const btn=$("#rec_submit"); btn.disabled=true; btn.textContent="Verifying…";
+    try{
+      const d=await apiRecoverSetPass(pin,last,np);
+      PASS=np; sessionStorage.setItem("eh_pass",np); gateFails=0;
+      $("#gate").style.display="none"; $("#screen-recover").style.display="none";
+      isAdminMode=false; apply(d); $("#app").style.display=""; startPolling();
+      const ap=$("#app"); ap.classList.add("app-enter"); setTimeout(()=>ap.classList.remove("app-enter"),1100); playViewIn($("#viewTimeline"));
+      announce("Recovered and signed in with your new passcode."); toast("Passcode updated — you're signed in.");
+    }catch(e){ $("#recerr").textContent = /throttle|too many|locked|rate/i.test(e.message||"")
+        ? "Too many attempts — wait a minute and try again."
+        : "That PIN + last name didn't match a group. Check both and try again."; }
+    finally{ btn.disabled=false; btn.textContent="Set new passcode & sign in"; }
+  }; }
+// probe whether the recovery backend is installed; reveal/hide the PIN affordances accordingly
+apiRecoveryAvailable().then(v=>{ RECOVERY_ON=v;
+  const fb=$("#forgotBtn"); if(fb) fb.style.display=v?"":"none";
+  const lbl=$("#rg_pin_lbl"), inp=$("#rg_pin"); if(!v){ if(lbl)lbl.style.display="none"; if(inp)inp.style.display="none"; }
+});
 $("#gatebtn").onclick=()=>tryUnlock($("#gatepass").value.trim());
 $("#gatepass").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock($("#gatepass").value.trim());});
 
@@ -1375,6 +1451,7 @@ document.querySelectorAll(".gtab").forEach(t=>t.onclick=()=>{
   $("#screen-login").style.display = s==="login"?"":"none";
   $("#screen-register").style.display = s==="register"?"":"none";
   $("#screen-pass").style.display="none";
+  { const r=$("#screen-recover"); if(r) r.style.display="none"; }
   if(s==="register") initRegister();
 });
 
@@ -1421,6 +1498,8 @@ $("#rg_submit").onclick=async()=>{
       p_semester:sem, p_project_name:proj, p_section:section, p_group_label:group,
       p_start:start, p_end:end, p_members:members, p_reg_code:$("#rg_code").value.trim()
     });
+    const pin=($("#rg_pin").value||"").trim();
+    if(RECOVERY_ON && /^\d{6}$/.test(pin)){ try{ await apiSetPin(pw,pin); }catch(_){} }   // best-effort: store the recovery PIN
     $("#pass-code").textContent=pw; window.__newpass=pw;
     $("#screen-login").style.display="none"; $("#screen-register").style.display="none"; $("#screen-pass").style.display="";
   }catch(e){ $("#rgerr").textContent=err(e); }
@@ -2661,7 +2740,16 @@ function addSection(){
 $("#settingsBtn").onclick=()=>{ modalOpen=true; $("#sErr").textContent=""; $("#s_old").value="";$("#s_new").value="";
   $("#s_title").value=cfg.title; $("#s_sub").value=cfg.subtitle; $("#s_now").value=cfg.now_week;
   renderSettingsMembers(); const sc=statusColors(); sc_done.value=sc.done; sc_behind.value=sc.behind; sc_progress.value=sc.progress; sc_next.value=sc.next;
+  { const pb=$("#s_pinbox"); if(pb) pb.style.display=RECOVERY_ON?"":"none"; const sp=$("#s_pin"); if(sp) sp.value=""; const pe=$("#sPinErr"); if(pe) pe.textContent=""; }
   $("#setModal").classList.add("show"); };
+{ const b=$("#sPinSave"); if(b) b.onclick=async()=>{
+    const pin=($("#s_pin").value||"").trim(); $("#sPinErr").textContent="";
+    if(!/^\d{6}$/.test(pin)){ $("#sPinErr").textContent="PIN must be exactly 6 digits."; return; }
+    b.disabled=true; b.textContent="Saving…";
+    try{ await apiSetPin(PASS,pin); $("#s_pin").value=""; $("#sPinErr").style.color="var(--ok)"; $("#sPinErr").textContent="✓ Recovery PIN saved."; toast("Recovery PIN saved"); }
+    catch(e){ $("#sPinErr").style.color=""; $("#sPinErr").textContent=err(e)||"Couldn't save the PIN."; }
+    finally{ b.disabled=false; b.textContent="Save PIN"; }
+  }; }
 function renderSettingsMembers(){
   $("#s_members").innerHTML = memberList().map(n=>`<div class="memrow"><input class="bin nm" value="${esc(n)}" disabled><button class="smdel" type="button" data-mem="${esc(n)}">×</button></div>`).join("")
     || `<div class="hint" style="margin:0">No members yet.</div>`;
