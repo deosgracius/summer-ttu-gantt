@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import {
   ownerCanon, sharedLoggedHours, memberLogged, syncLaborHours, rentalExempt,
   pDate, projectDays, calcBudget, sigOf, hpLev, hpCorrect, cmdkFuzzy,
-  dashStats, overdueTasks, dueSoonTasks, inProgressCount, criticalPath
+  dashStats, overdueTasks, dueSoonTasks, inProgressCount, criticalPath,
+  pwTests, validateStrongPass
 } from "./logic.js";
 
 describe("ownerCanon", () => {
@@ -253,5 +254,38 @@ describe("criticalPath", () => {
   it("is cycle-safe (does not infinite-loop on a → b → a)", () => {
     const list = [T("a", 0, 0, ["b"]), T("b", 0, 0, ["a"])];
     expect(() => criticalPath(list)).not.toThrow();
+  });
+});
+
+describe("strong-passcode policy", () => {
+  it("accepts a passcode with 8+ chars, a capital, a number and a symbol", () => {
+    for (const p of ["Summer2026!", "Aa1!aaaa", "MyTeam#42x", "Group9$Lab1"]) {
+      expect(validateStrongPass(p).ok).toBe(true);
+    }
+  });
+  it("rejects passcodes missing any single requirement, and names what's missing", () => {
+    expect(validateStrongPass("summer2026!").ok).toBe(false);   // no capital
+    expect(validateStrongPass("summer2026!").msg).toMatch(/capital/);
+    expect(validateStrongPass("SUMMER2026!").ok).toBe(true);     // all-caps still passes (lowercase not required)
+    expect(validateStrongPass("Summerpass!").ok).toBe(false);    // no number
+    expect(validateStrongPass("Summerpass!").msg).toMatch(/number/);
+    expect(validateStrongPass("Summer2026").ok).toBe(false);     // no symbol
+    expect(validateStrongPass("Summer2026").msg).toMatch(/symbol/);
+    expect(validateStrongPass("Aa1!").ok).toBe(false);           // too short
+    expect(validateStrongPass("Aa1!").msg).toMatch(/8\+/);
+  });
+  it("lists every missing requirement at once for a weak passcode", () => {
+    const r = validateStrongPass("abc");
+    expect(r.ok).toBe(false);
+    expect(r.msg).toMatch(/8\+/); expect(r.msg).toMatch(/capital/);
+    expect(r.msg).toMatch(/number/); expect(r.msg).toMatch(/symbol/);
+  });
+  it("treats empty / null as failing all checks without throwing", () => {
+    expect(validateStrongPass("").ok).toBe(false);
+    expect(pwTests(null)).toEqual({ len: false, upper: false, num: false, sym: false });
+  });
+  it("counts underscore and space as symbols (non-alphanumeric)", () => {
+    expect(pwTests("Summer_2026").sym).toBe(true);
+    expect(pwTests("Summer 2026a").sym).toBe(true);
   });
 });

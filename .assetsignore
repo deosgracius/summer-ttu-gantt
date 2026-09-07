@@ -12,4 +12,6 @@ node_modules/
 vitest.config.*
 *.sql
 db/
+scripts/
 server_verify.cjs
+*.stackdump

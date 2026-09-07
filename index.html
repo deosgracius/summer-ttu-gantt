@@ -1343,6 +1343,10 @@ function statusColors(){ try{ const local=JSON.parse(localStorage.getItem("eh_st
   const srv=(typeof cfg!=="undefined" && cfg && cfg.status_colors)||{};
   return {...DEFAULT_STATUS,...local,...srv}; /* group setting wins over device cache */ }catch(e){return {...DEFAULT_STATUS};} }
 let timelineView = localStorage.getItem("eh_tlview")||"detailed";
+// #5: always cold-start on the fast Gantt. The Organization graph (and its heavy
+// 3D WebGL libraries) load only when you click into it — never on sign-in — so
+// startup stays light even for someone who last left the app on the graph.
+if(timelineView==="org") timelineView="detailed";
 
 /* ====================== STATE ====================== */
 let PASS = sessionStorage.getItem("eh_pass") || "";
@@ -1457,7 +1461,8 @@ apiRecoveryAvailable().then(v=>{ RECOVERY_ON=v;
 $("#gatebtn").onclick=()=>tryUnlock($("#gatepass").value.trim());
 $("#gatepass").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock($("#gatepass").value.trim());});
 
-/* ---- strong-passcode policy (shared by the nudge, Settings, and recovery) ---- */
+/* ---- strong-passcode policy (shared by the nudge, Settings, and recovery) ----
+   Canonical + unit-tested in src/logic.js (pwTests / validateStrongPass) — keep in sync. */
 const PW_REQS=[["len","8+ characters"],["upper","a CAPITAL letter"],["num","a number"],["sym","a symbol (!@#…)"]];
 function pwTests(v){ v=v||""; return { len:v.length>=8, upper:/[A-Z]/.test(v), num:/\d/.test(v), sym:/[^A-Za-z0-9]/.test(v) }; }
 function validateStrongPass(v){

@@ -159,6 +159,23 @@ export function criticalPath(list) {
   return { path: hasDeps ? path : new Set(), from, ef };
 }
 
+/**
+ * Strong-passcode policy (mirrors the inline copy in index.html — keep in sync).
+ * A passcode must be >= 8 chars and include a capital, a number, and a symbol.
+ */
+export function pwTests(v) {
+  v = v || "";
+  return { len: v.length >= 8, upper: /[A-Z]/.test(v), num: /\d/.test(v), sym: /[^A-Za-z0-9]/.test(v) };
+}
+export function validateStrongPass(v) {
+  const t = pwTests(v), ok = t.len && t.upper && t.num && t.sym, miss = [];
+  if (!t.len) miss.push("8+ characters");
+  if (!t.upper) miss.push("a capital letter");
+  if (!t.num) miss.push("a number");
+  if (!t.sym) miss.push("a symbol");
+  return { ok, tests: t, msg: ok ? "" : ("Add " + miss.join(", ") + ".") };
+}
+
 /** Command-palette fuzzy score: substring > subsequence > no match. */
 export function cmdkFuzzy(hay, q) {
   hay = hay.toLowerCase(); if (!q) return 1;

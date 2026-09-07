@@ -5,6 +5,8 @@
   "version": "1.0.0",
   "description": "Multi-tenant Gantt & Budget tracker — test harness for core logic",
   "scripts": {
+    "check:html": "node scripts/check-html.mjs",
+    "pretest": "node scripts/check-html.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },
