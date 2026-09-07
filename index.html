@@ -1277,7 +1277,7 @@ input:focus-visible,select:focus-visible{outline:none}
   <h3 style="font-size:15px">Change passcode</h3>
   <div class="row2">
     <div class="field"><label>Current</label><input id="s_old" type="password" autocomplete="off"></div>
-    <div class="field"><label>New (min 4)</label><input id="s_new" type="password" autocomplete="off"></div>
+    <div class="field"><label>New (8+, capital, number, symbol)</label><input id="s_new" type="password" autocomplete="off"></div>
   </div>
   <div class="seterr" id="sErr"></div>
   <div class="acts2"><button class="btn-save" id="sPass">Update passcode</button></div>
@@ -1302,6 +1302,19 @@ input:focus-visible,select:focus-visible{outline:none}
     marker) and the <b>Budget</b> (auto-calculated cost model). It's <b>shared &amp; live</b> — everyone in your group with the
     passcode sees the same data and edits sync within seconds, kept private by passcode + database-level security.</p>
   </details>
+</div></div>
+
+<!-- Friendly nudge: set an easier, still-strong passcode (pops once per group after sign-in) -->
+<div class="modal" id="pwModal"><div class="sheet" role="dialog" aria-modal="true" aria-label="Set an easier passcode">
+  <h3>Set a passcode you'll remember</h3>
+  <p class="hint">The passcode we generated is secure but hard to recall. Pick your own — easy to type, still strong. Everyone in your group signs in with it.</p>
+  <div class="field"><label>Current passcode</label><input id="pw_old" type="password" autocomplete="off" placeholder="The one you just signed in with"></div>
+  <div class="field"><label>New passcode</label><input id="pw_new" type="password" autocomplete="off" placeholder="e.g. Summer2026!"></div>
+  <div class="field"><label>Confirm new passcode</label><input id="pw_new2" type="password" autocomplete="off"></div>
+  <div id="pwReq" style="margin:2px 0 4px"></div>
+  <div class="seterr" id="pwErr"></div>
+  <p class="hint" style="margin-top:10px">💡 Forgot it later? Just come back here and use your current passcode to set a new one. <span id="pwForgotPin"></span></p>
+  <div class="acts2"><button class="btn-save" id="pwSave">Save new passcode</button><button class="btn-ghost" id="pwLater" type="button">Not now</button></div>
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1391,7 +1404,7 @@ async function tryUnlock(p){
     if(d.admin){ adminRegCodeVal=d.reg_code||""; adminPurgeDays=(d.purge_after_days==null?null:+d.purge_after_days); enterAdmin(d.groups); announce("Signed in as administrator."); }
     else { isAdminMode=false; apply(d); $("#app").style.display=""; startPolling();
       const ap=$("#app"); ap.classList.add("app-enter"); setTimeout(()=>ap.classList.remove("app-enter"),1100); playViewIn($("#viewTimeline"));
-      announce("Signed in to "+(cfg.title||"your project")+"."); }
+      announce("Signed in to "+(cfg.title||"your project")+"."); maybeNudgePasscode(); }
   }catch(e){
     PASS=""; sessionStorage.removeItem("eh_pass");
     const badPass = (e.code==="28000"||/unauthorized|incorrect/i.test(e.message||""));
@@ -1421,7 +1434,7 @@ function closeRecover(){
     $("#recerr").textContent="";
     if(!/^\d{6}$/.test(pin)){ $("#recerr").textContent="Enter your 6-digit recovery PIN."; return; }
     if(!last){ $("#recerr").textContent="Enter a member's last name."; return; }
-    if(np.length<6){ $("#recerr").textContent="New passcode must be at least 6 characters."; return; }
+    { const rv=validateStrongPass(np); if(!rv.ok){ $("#recerr").textContent=rv.msg; return; } }
     if(np.toLowerCase()==="changeme123"){ $("#recerr").textContent="Pick a different passcode."; return; }
     const btn=$("#rec_submit"); btn.disabled=true; btn.textContent="Verifying…";
     try{
@@ -1443,6 +1456,61 @@ apiRecoveryAvailable().then(v=>{ RECOVERY_ON=v;
 });
 $("#gatebtn").onclick=()=>tryUnlock($("#gatepass").value.trim());
 $("#gatepass").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock($("#gatepass").value.trim());});
+
+/* ---- strong-passcode policy (shared by the nudge, Settings, and recovery) ---- */
+const PW_REQS=[["len","8+ characters"],["upper","a CAPITAL letter"],["num","a number"],["sym","a symbol (!@#…)"]];
+function pwTests(v){ v=v||""; return { len:v.length>=8, upper:/[A-Z]/.test(v), num:/\d/.test(v), sym:/[^A-Za-z0-9]/.test(v) }; }
+function validateStrongPass(v){
+  const t=pwTests(v), ok=t.len&&t.upper&&t.num&&t.sym, miss=[];
+  if(!t.len)miss.push("8+ characters"); if(!t.upper)miss.push("a capital letter"); if(!t.num)miss.push("a number"); if(!t.sym)miss.push("a symbol");
+  return { ok, tests:t, msg: ok?"":("Add "+miss.join(", ")+".") };
+}
+function pwRenderReq(box,v){ if(!box) return; const t=pwTests(v);
+  box.innerHTML = PW_REQS.map(([k,l])=>{ const on=t[k];
+    return `<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 9px;border-radius:999px;margin:4px 6px 0 0;`
+      + (on?`background:rgba(16,150,90,.14);color:var(--ok)`:`background:rgba(148,163,184,.16);color:#8a94a6`)+`">`
+      + (on?"✓":"○")+" "+l+"</span>"; }).join("");
+}
+
+/* ---- one-time nudge to swap the auto-generated passcode for an easy, strong one ---- */
+function pwNudgeKey(){ return "eh_pwnudge_"+((typeof cfg!=="undefined"&&cfg&&cfg.id)||"x"); }
+function maybeNudgePasscode(){
+  try{ if(typeof cfg==="undefined"||!cfg||!cfg.id) return; if(localStorage.getItem(pwNudgeKey())) return; }catch(_){ return; }
+  setTimeout(openPwModal, 950);   // let the sign-in animation settle first
+}
+function openPwModal(){
+  modalOpen=true;
+  $("#pwErr").style.color="var(--bad)"; $("#pwErr").textContent="";
+  $("#pw_old").value=PASS||""; $("#pw_new").value=""; $("#pw_new2").value="";
+  pwRenderReq($("#pwReq"),"");
+  const fp=$("#pwForgotPin"); if(fp) fp.textContent = RECOVERY_ON ? "Locked out entirely? Type changeme123 at sign-in to recover with your PIN." : "";
+  $("#pwModal").classList.add("show");
+  setTimeout(()=>{ const e=$("#pw_new"); if(e) e.focus(); },60);
+}
+function closePwModal(markSeen){
+  if(markSeen){ try{ localStorage.setItem(pwNudgeKey(),"1"); }catch(_){} }
+  modalOpen=false; $("#pwModal").classList.remove("show");
+}
+$("#pw_new").addEventListener("input",()=>pwRenderReq($("#pwReq"),$("#pw_new").value));
+$("#pwLater").onclick=()=>closePwModal(true);
+$("#pwModal").addEventListener("click",e=>{ if(e.target.id==="pwModal") closePwModal(true); });
+$("#pwSave").onclick=async()=>{
+  const o=$("#pw_old").value, nw=$("#pw_new").value, nw2=$("#pw_new2").value;
+  $("#pwErr").style.color="var(--bad)"; $("#pwErr").textContent="";
+  const v=validateStrongPass(nw);
+  if(!v.ok){ $("#pwErr").textContent=v.msg; return; }
+  if(nw!==nw2){ $("#pwErr").textContent="The two new passcodes don't match."; return; }
+  if(nw.toLowerCase()==="changeme123"){ $("#pwErr").textContent="Pick a different passcode."; return; }
+  if((o||PASS) && nw===(o||PASS)){ $("#pwErr").textContent="New passcode must be different from the current one."; return; }
+  const btn=$("#pwSave"); btn.disabled=true; btn.textContent="Saving…";
+  try{
+    await apiSetPass(o||PASS, nw); PASS=nw; sessionStorage.setItem("eh_pass",nw);
+    $("#pwErr").style.color="var(--ok)"; $("#pwErr").textContent="✓ Saved — use this next time you sign in.";
+    toast("Passcode updated");
+    setTimeout(()=>closePwModal(true), 900);
+  }catch(e){ $("#pwErr").textContent=(e.code==="28000")?"Current passcode is wrong.":err(e); }
+  finally{ btn.disabled=false; btn.textContent="Save new passcode"; }
+};
 
 /* ---- gate tabs ---- */
 document.querySelectorAll(".gtab").forEach(t=>t.onclick=()=>{
@@ -2788,7 +2856,8 @@ $("#sSave").onclick=async()=>{
 };
 $("#sPass").onclick=async()=>{
   const o=$("#s_old").value,nw=$("#s_new").value; $("#sErr").textContent="";
-  if(nw.length<4){$("#sErr").textContent="New passcode must be at least 4 characters.";return;}
+  { const v=validateStrongPass(nw); if(!v.ok){$("#sErr").style.color="var(--bad)";$("#sErr").textContent=v.msg;return;} }
+  if(nw.toLowerCase()==="changeme123"){$("#sErr").style.color="var(--bad)";$("#sErr").textContent="Pick a different passcode.";return;}
   const btn=$("#sPass");btn.disabled=true;btn.textContent="Updating…";
   try{ await apiSetPass(o,nw); PASS=nw; sessionStorage.setItem("eh_pass",nw); $("#s_old").value="";$("#s_new").value="";
     toast("Passcode updated"); $("#sErr").style.color="var(--ok)"; $("#sErr").textContent="Done — new passcode active.";
