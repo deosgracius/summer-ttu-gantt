@@ -1493,7 +1493,10 @@ function closePwModal(markSeen){
 }
 $("#pw_new").addEventListener("input",()=>pwRenderReq($("#pwReq"),$("#pw_new").value));
 $("#pwLater").onclick=()=>closePwModal(true);
-$("#pwModal").addEventListener("click",e=>{ if(e.target.id==="pwModal") closePwModal(true); });
+// clicking outside the box or pressing Esc just hides it (does NOT mark it seen),
+// so an accidental dismiss brings it back on the next sign-in until you choose.
+$("#pwModal").addEventListener("click",e=>{ if(e.target.id==="pwModal") closePwModal(false); });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && $("#pwModal").classList.contains("show")) closePwModal(false); });
 $("#pwSave").onclick=async()=>{
   const o=$("#pw_old").value, nw=$("#pw_new").value, nw2=$("#pw_new2").value;
   $("#pwErr").style.color="var(--bad)"; $("#pwErr").textContent="";
