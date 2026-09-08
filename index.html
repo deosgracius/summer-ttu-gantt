@@ -1304,10 +1304,10 @@ input:focus-visible,select:focus-visible{outline:none}
   </details>
 </div></div>
 
-<!-- Friendly nudge: set an easier, still-strong passcode (pops once per group after sign-in) -->
+<!-- Friendly nudge: set an easier, still-strong passcode (runs as a 7-day campaign after sign-in) -->
 <div class="modal" id="pwModal"><div class="sheet" role="dialog" aria-modal="true" aria-label="Set an easier passcode">
   <h3>Set a passcode you'll remember</h3>
-  <p class="hint">The passcode we generated is secure but hard to recall. Pick your own — easy to type, still strong. Everyone in your group signs in with it.</p>
+  <p class="hint">The passcode we generated is secure but hard to recall. Pick your own — easy to type, still strong. Everyone in your group signs in with it. Already have one? You can still switch to an easier one here.</p>
   <div class="field"><label>Current passcode</label><input id="pw_old" type="password" autocomplete="off" placeholder="The one you just signed in with"></div>
   <div class="field"><label>New passcode</label><input id="pw_new" type="password" autocomplete="off" placeholder="e.g. Summer2026!"></div>
   <div class="field"><label>Confirm new passcode</label><input id="pw_new2" type="password" autocomplete="off"></div>
@@ -1315,6 +1315,7 @@ input:focus-visible,select:focus-visible{outline:none}
   <div class="seterr" id="pwErr"></div>
   <p class="hint" style="margin-top:10px">💡 Forgot it later? Just come back here and use your current passcode to set a new one. <span id="pwForgotPin"></span></p>
   <div class="acts2"><button class="btn-save" id="pwSave">Save new passcode</button><button class="btn-ghost" id="pwLater" type="button">Not now</button></div>
+  <p class="hint" style="text-align:center;margin-top:12px">We'll offer this for the next week — or change it anytime from Settings ⚙. <button type="button" id="pwDontShow" style="background:none;border:0;padding:0;color:var(--deo,#2a78d6);cursor:pointer;font:inherit;text-decoration:underline">Don't remind me again</button></p>
 </div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1477,11 +1478,31 @@ function pwRenderReq(box,v){ if(!box) return; const t=pwTests(v);
       + (on?"✓":"○")+" "+l+"</span>"; }).join("");
 }
 
-/* ---- one-time nudge to swap the auto-generated passcode for an easy, strong one ---- */
+/* ---- passcode nudge, run as a 7-day campaign ----
+   Instead of dismissing forever after one look, the invitation to pick an easy
+   passcode keeps appearing on each sign-in for a week. That way people who
+   already have a passcode (or dismissed it earlier) still get repeated chances
+   to switch. "Not now" (and Esc / clicking outside) just defers to next login;
+   only "Save" or "Don't remind me again" stops it early; after 7 days it stops
+   on its own. State per group+device: {until:<ms>, off:<bool>}. */
+const PW_NUDGE_DAYS = 7;
 function pwNudgeKey(){ return "eh_pwnudge_"+((typeof cfg!=="undefined"&&cfg&&cfg.id)||"x"); }
+function pwNudgeState(){
+  try{ const raw=localStorage.getItem(pwNudgeKey());
+    if(!raw || raw==="1") return null;                     // legacy one-time flag (or none) → start a fresh window
+    const o=JSON.parse(raw); return (o && typeof o.until==="number") ? o : null;
+  }catch(_){ return null; }
+}
+function pwNudgeSave(st){ try{ localStorage.setItem(pwNudgeKey(), JSON.stringify(st)); }catch(_){} }
+function pwNudgeStop(){ const st=pwNudgeState()||{until:Date.now()}; st.off=true; pwNudgeSave(st); }
 function maybeNudgePasscode(){
-  try{ if(typeof cfg==="undefined"||!cfg||!cfg.id) return; if(localStorage.getItem(pwNudgeKey())) return; }catch(_){ return; }
-  setTimeout(openPwModal, 950);   // let the sign-in animation settle first
+  let show=false;
+  try{ if(typeof cfg==="undefined"||!cfg||!cfg.id) return;
+    let st=pwNudgeState(); const now=Date.now();
+    if(!st){ st={until: now + PW_NUDGE_DAYS*864e5, off:false}; pwNudgeSave(st); }  // open the week-long window on first exposure
+    show = !st.off && now < st.until;                       // show every login until they opt out or the week elapses
+  }catch(_){ return; }
+  if(show) setTimeout(openPwModal, 950);   // let the sign-in animation settle first
 }
 function openPwModal(){
   modalOpen=true;
@@ -1492,14 +1513,17 @@ function openPwModal(){
   $("#pwModal").classList.add("show");
   setTimeout(()=>{ const e=$("#pw_new"); if(e) e.focus(); },60);
 }
-function closePwModal(markSeen){
-  if(markSeen){ try{ localStorage.setItem(pwNudgeKey(),"1"); }catch(_){} }
+// stop=true ends the campaign for this group+device; stop=false just hides it
+// for now, so it returns on the next sign-in until the week is up.
+function closePwModal(stop){
+  if(stop) pwNudgeStop();
   modalOpen=false; $("#pwModal").classList.remove("show");
 }
 $("#pw_new").addEventListener("input",()=>pwRenderReq($("#pwReq"),$("#pw_new").value));
-$("#pwLater").onclick=()=>closePwModal(true);
-// clicking outside the box or pressing Esc just hides it (does NOT mark it seen),
-// so an accidental dismiss brings it back on the next sign-in until you choose.
+$("#pwLater").onclick=()=>closePwModal(false);        // "Not now" → ask again next sign-in (within the week)
+{ const b=$("#pwDontShow"); if(b) b.onclick=()=>closePwModal(true); }  // explicit opt-out → stop early
+// clicking outside the box or pressing Esc just hides it for now (does NOT opt out),
+// so an accidental dismiss brings it back on the next sign-in.
 $("#pwModal").addEventListener("click",e=>{ if(e.target.id==="pwModal") closePwModal(false); });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && $("#pwModal").classList.contains("show")) closePwModal(false); });
 $("#pwSave").onclick=async()=>{
