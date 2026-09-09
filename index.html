@@ -1612,7 +1612,7 @@ $("#pass-enter").onclick=()=>{ $("#gatepass").value=window.__newpass||""; tryUnl
 
 /* ====================== ADMIN ====================== */
 function enterAdmin(groups){
-  isAdminMode=true; adminViewingGroup=false;
+  isAdminMode=true; adminViewingGroup=false; hideTip();
   $("#app").style.display="none"; $("#adminView").style.display="";
   renderAdmin(groups||[]);
 }
@@ -1760,7 +1760,7 @@ async function adminOpen(gid){
   }catch(e){ alert(err(e)); }
 }
 function backToAdmin(){
-  adminViewingGroup=false;
+  adminViewingGroup=false; hideTip();   // a week/bar hover popover can't get a mouseleave once #app is hidden
   const bn=$("#adminBanner"); if(bn) bn.style.display="none";
   $("#editBtn").style.display=""; $("#addBtn").style.display=""; $("#settingsBtn").style.display=""; $("#logoutBtn").style.display="";
   $("#app").style.display="none"; $("#adminView").style.display="";
@@ -1779,7 +1779,7 @@ function doLogout(){
   if(pollTimer){clearTimeout(pollTimer);pollTimer=null;}
   teardownRealtime();
   Object.keys(_counts).forEach(k=>delete _counts[k]);
-  PASS=""; sessionStorage.removeItem("eh_pass"); isAdminMode=false; adminViewingGroup=false; editMode=false; modalOpen=false;
+  PASS=""; sessionStorage.removeItem("eh_pass"); isAdminMode=false; adminViewingGroup=false; editMode=false; modalOpen=false; hideTip();
   $("#taskModal").classList.remove("show"); $("#setModal").classList.remove("show");
   $("#app").style.display="none"; $("#adminView").style.display="none"; $("#gate").style.display="flex";
   $("#gatepass").value=""; $("#gateerr").textContent=""; const bn=$("#adminBanner"); if(bn) bn.style.display="none";
@@ -2117,6 +2117,7 @@ async function dropOn(targetId){
   try{ await apiSave({...moved}); await apiReorder(tasks.map(t=>t.id)); setSync("live"); }catch(e){ setSync("off"); }
 }
 function placeOverlay(){
+  hideTip();   // rebuilding the hover strips below drops the element the cursor is over (no mouseleave)
   const n=NW();
   const nc=$("#nowcol"); nc.style.left=(NAMEW+cfg.now_week*COLW)+"px"; nc.style.width=COLW+"px";
   const hov=$("#hov"); hov.style.left=NAMEW+"px"; hov.style.right="auto"; hov.style.width=(n*COLW)+"px";
@@ -2146,7 +2147,7 @@ function showBarTip(id,e){const t=tasks.find(x=>x.id===id);if(!t)return;const w0
      <div><div style="color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.06em">Hours</div><div class="mono" style="font-weight:700">${fmtH(t.logged_hours)} / ${fmtH(t.est_hours)}</div></div>
    </div>`;
   tip.classList.add("tipvis");posTip(e);}
-function hideTip(){tip.classList.remove("tipvis");}
+function hideTip(){ const t=document.getElementById("tip"); if(t) t.classList.remove("tipvis"); }
 
 /* ====================== LEGEND + VIEW TOGGLE ====================== */
 function renderLegend(){
@@ -2960,7 +2961,7 @@ document.addEventListener("keydown",e=>{
 // re-trigger entrance choreography on a container (auto-clears so background re-renders don't replay)
 function playViewIn(el){ if(!el) return; el.classList.remove("view-in"); void el.offsetWidth; el.classList.add("view-in");
   clearTimeout(el._vt); el._vt=setTimeout(()=>el.classList.remove("view-in"), 900); }
-function setView(v){ curView=v;
+function setView(v){ curView=v; hideTip();
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===v));
   $("#viewTimeline").style.display = v==="timeline"?"":"none";
   $("#viewBudget").style.display = v==="budget"?"":"none";
