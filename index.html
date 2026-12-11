@@ -3371,6 +3371,13 @@ function spPunches(k){ return (studyData.days[k]&&studyData.days[k].punches)||[]
 function spState(p){ if(!p.length) return "out"; const k=p[p.length-1].k; return k==="brk"?"brk":(k==="out"?"out":"in"); }
 function spTotals(p,now){ let study=0,brk=0,mode="out",t0=0; for(const x of p){ if(mode==="in")study+=x.t-t0; else if(mode==="brk")brk+=x.t-t0; mode=x.k==="brk"?"brk":(x.k==="out"?"out":"in"); t0=x.t; } if(mode==="in")study+=now-t0; else if(mode==="brk")brk+=now-t0; return {study:Math.max(0,study),brk:Math.max(0,brk),mode,since:t0}; }
 function spBySubject(p,now,acc){ let mode="out",t0=0,tr="_other"; for(const x of p){ if(mode==="in")acc[tr]=(acc[tr]||0)+(x.t-t0); if(x.k==="in"&&x.tr)tr=x.tr; mode=x.k==="brk"?"brk":(x.k==="out"?"out":"in"); t0=x.t; } if(mode==="in")acc[tr]=(acc[tr]||0)+(now-t0); }
+function spStudiedDay(k){ return spTotals(spPunches(k),Date.now()).study>0; }
+function spStreaks(){ const today=spDkey(Date.now()); let start=today;
+  if(!spStudiedDay(today)){ start=spAddDay(today,-1); if(!spStudiedDay(start)) start=null; }
+  let cur=0; if(start){ let k=start; while(spStudiedDay(k)){ cur++; k=spAddDay(k,-1); } }
+  const keys=Object.keys(studyData.days).filter(spStudiedDay).sort(); let best=0,run=0,prev=null;
+  for(const k of keys){ run=(prev&&spAddDay(prev,1)===k)?run+1:1; if(run>best)best=run; prev=k; }
+  return {cur,best}; }
 function spActiveKey(){ const t=spDkey(Date.now()),y=spAddDay(t,-1),yp=spPunches(y); if(yp.length&&spState(yp)!=="out"&&!spPunches(t).length&&Date.now()-yp[yp.length-1].t<16*36e5) return y; return t; }
 function spSetDay(k,p){ studyData.days[k]={punches:p,note:(studyData.days[k]&&studyData.days[k].note)||""}; }
 function spDoPunch(kind){ if(studyRO()||!studyData) return; const k=spActiveKey(),p=spPunches(k).slice(),st=spState(p);
@@ -3396,7 +3403,7 @@ function startStudyTick(){ stopStudyTick(); studyTimer=setInterval(()=>{ if(curV
 function stopStudyTick(){ if(studyTimer){ clearInterval(studyTimer); studyTimer=null; } }
 
 function spClockCard(ro){
-  const k=spActiveKey(),p=spPunches(k),now=Date.now(),tt=spTotals(p,now),st=tt.mode,tracks=spCfg().tracks;
+  const k=spActiveKey(),p=spPunches(k),now=Date.now(),tt=spTotals(p,now),st=tt.mode,tracks=spCfg().tracks,sk=spStreaks();
   if(!studyTrack||!(spTrackOf(studyTrack)||studyTrack==="_other")) studyTrack=(tracks[0]||{}).id||"_other";
   const sel=spH("select",{class:"sp-sel",disabled:ro?true:false,on:{change:e=>{ studyTrack=e.target.value; }}});
   tracks.forEach(t=>sel.append(spH("option",{value:t.id,text:t.name,selected:t.id===studyTrack?true:false})));
@@ -3411,7 +3418,7 @@ function spClockCard(ro){
   return spH("div",{class:"sp-card"},
     spH("div",{class:"sp-row sp-bl"}, spH("h3",{text:"Study clock"}), spH("span",{class:"sp-pill "+(st==="in"?"in":st==="brk"?"brk":""),text:st==="in"?"Studying":st==="brk"?"On break":"Off the clock"})),
     spH("div",null, spH("div",{class:"sp-big"+(st!=="out"?" run":""),id:"spBig",text:st==="brk"?spFclock(now-tt.since):spFclock(tt.study)}), spH("div",{class:"sp-mut sp-sm",text:k===spDkey(now)?"studied today":"studied in the session that began "+spNice(k)})),
-    spH("div",{class:"sp-sub"}, spH("span",null,"Breaks ",spH("b",{text:spFdur(tt.brk)})), spH("span",null,"Started ",spH("b",{text:p.length?spHm(p[0].t):"–"}))),
+    spH("div",{class:"sp-sub"}, spH("span",null,(sk.cur>0?"🔥 ":"")+"Streak ",spH("b",{text:sk.cur+(sk.cur===1?" day":" days")}), sk.best>sk.cur?spH("span",{class:"sp-mut",text:" · best "+sk.best}):null), spH("span",null,"Breaks ",spH("b",{text:spFdur(tt.brk)})), spH("span",null,"Started ",spH("b",{text:p.length?spHm(p[0].t):"–"}))),
     spH("label",{class:"sp-field"},"Studying", sel),
     spH("div",{class:"sp-btns"},
       spH("button",{class:"sp-btn"+(st==="out"?" primary":""),disabled:(ro||st!=="out"||!tracks.length)?true:false,text:"Punch in",on:{click:()=>spDoPunch("in")}}),
