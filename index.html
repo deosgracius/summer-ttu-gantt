@@ -783,6 +783,12 @@ button:not(:disabled):active,.tbtn:active,.chip:active,.tab:active,.hp-act:activ
 .gtabs{display:flex; gap:4px; background:#eef1f6; border-radius:8px; padding:4px; margin:22px 0 18px}
 .gtab{flex:1; padding:8px; border-radius:6px; font-size:13px; font-weight:600; background:transparent; color:#64748b}
 .gtab.active{background:#fff; color:#1a202c; box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.destcap{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#64748b; font-weight:700; margin-bottom:7px}
+.destpick{display:flex; gap:4px; background:#eef1f6; border-radius:8px; padding:4px; margin:0 0 16px}
+.destopt{flex:1; padding:10px 8px; border-radius:6px; font-size:13px; font-weight:600; background:transparent; color:#64748b; display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; border:0}
+.destopt:hover{color:#1a202c}
+.destopt.active{background:#fff; color:#1a202c; box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.destopt svg{width:17px; height:17px; flex:none}
 #screen-register .notus-label{margin-top:13px}
 #screen-register .notus-label:first-child{margin-top:0}
 .rg2{display:flex; gap:10px}.rg2>div{flex:1}
@@ -1054,6 +1060,11 @@ input:focus-visible,select:focus-visible{outline:none}
 
       <!-- LOGIN -->
       <div class="gscreen" id="screen-login">
+        <div class="destcap">Open</div>
+        <div class="destpick" id="destPick" role="group" aria-label="What to open after signing in">
+          <button type="button" class="destopt active" data-dest="project" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16V9M12 16V6M16 16v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Gantt &amp; Budget</button>
+          <button type="button" class="destopt" data-dest="study" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 015.5 4H19a1 1 0 011 1v13.5a1.5 1.5 0 01-1.5 1.5H6a2 2 0 01-2-2V5.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h7M8 13h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Study</button>
+        </div>
         <label class="notus-label" for="gatepass">Passcode</label>
         <input id="gatepass" class="notus-input" type="password" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autofocus>
         <div class="gateerr" id="gateerr"></div>
@@ -1545,7 +1556,7 @@ async function apiNotesAdd(taskId,author,body){ return rpc("gantt_notes_add",{p:
 async function apiNotesDelete(id,author){ return rpc("gantt_notes_delete",{p:PASS,p_id:id,p_author:author||""}); }
 
 /* ====================== GATE ====================== */
-let RECOVERY_ON=false, gateFails=0;
+let RECOVERY_ON=false, gateFails=0, signinDest=((()=>{try{return localStorage.getItem("eh_dest");}catch(e){return"";}})()==="study"?"study":"project");
 async function tryUnlock(p){
   // "changeme123" is a universal trigger for the self-service reset flow
   if((p||"").toLowerCase()==="changeme123"){
@@ -1557,7 +1568,7 @@ async function tryUnlock(p){
     $("#gate").style.display="none";
     if(d.admin){ adminRegCodeVal=d.reg_code||""; adminPurgeDays=(d.purge_after_days==null?null:+d.purge_after_days); enterAdmin(d.groups); announce("Signed in as administrator."); }
     else { isAdminMode=false; apply(d); $("#app").style.display=""; startPolling(); clockInit(); notesInit(); studyInit();
-      const ap=$("#app"); ap.classList.add("app-enter"); setTimeout(()=>ap.classList.remove("app-enter"),1100); playViewIn($("#viewTimeline"));
+      const ap=$("#app"); ap.classList.add("app-enter"); setTimeout(()=>ap.classList.remove("app-enter"),1100); playViewIn($("#viewTimeline")); studyLand();
       announce("Signed in to "+(cfg.title||"your project")+"."); maybeNudgePasscode(); }
   }catch(e){
     PASS=""; sessionStorage.removeItem("eh_pass");
@@ -1596,7 +1607,7 @@ function closeRecover(){
       PASS=np; sessionStorage.setItem("eh_pass",np); gateFails=0;
       $("#gate").style.display="none"; $("#screen-recover").style.display="none";
       isAdminMode=false; apply(d); $("#app").style.display=""; startPolling(); clockInit(); notesInit(); studyInit();
-      const ap=$("#app"); ap.classList.add("app-enter"); setTimeout(()=>ap.classList.remove("app-enter"),1100); playViewIn($("#viewTimeline"));
+      const ap=$("#app"); ap.classList.add("app-enter"); setTimeout(()=>ap.classList.remove("app-enter"),1100); playViewIn($("#viewTimeline")); studyLand();
       announce("Recovered and signed in with your new passcode."); toast("Passcode updated — you're signed in.");
     }catch(e){ $("#recerr").textContent = /throttle|too many|locked|rate/i.test(e.message||"")
         ? "Too many attempts — wait a minute and try again."
@@ -1610,6 +1621,12 @@ apiRecoveryAvailable().then(v=>{ RECOVERY_ON=v;
 });
 $("#gatebtn").onclick=()=>tryUnlock($("#gatepass").value.trim());
 $("#gatepass").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock($("#gatepass").value.trim());});
+/* ---- sign-in destination picker (Gantt & Budget vs Study) ---- */
+(function initDestPick(){ const box=$("#destPick"); if(!box) return;
+  const paint=()=>box.querySelectorAll(".destopt").forEach(b=>{ const on=b.dataset.dest===signinDest; b.classList.toggle("active",on); b.setAttribute("aria-pressed",on?"true":"false"); });
+  box.querySelectorAll(".destopt").forEach(b=>b.addEventListener("click",()=>{ signinDest=b.dataset.dest; try{localStorage.setItem("eh_dest",signinDest);}catch(e){} paint(); }));
+  paint();
+})();
 
 /* ---- strong-passcode policy (shared by the nudge, Settings, and recovery) ----
    Canonical + unit-tested in src/logic.js (pwTests / validateStrongPass) — keep in sync. */
@@ -1927,7 +1944,7 @@ $("#adminThemeBtn").onclick=()=>setTheme(document.documentElement.getAttribute("
 function doLogout(){
   if(pollTimer){clearTimeout(pollTimer);pollTimer=null;}
   teardownRealtime(); stopClockTick(); punches=[]; clockInited=false; clockAvail=false; taskNotes=[]; notesInited=false; notesAvail=false; { const ct=$("#clockTab"); if(ct) ct.style.display="none"; }
-  stopStudyTick(); studyInited=false; studyAvail=false; studyData=null; studyMe=""; { const st=$("#studyTab"); if(st) st.style.display="none"; }
+  stopStudyTick(); studyInited=false; studyInitP=null; studyAvail=false; studyData=null; studyMe=""; { const st=$("#studyTab"); if(st) st.style.display="none"; }
   Object.keys(_counts).forEach(k=>delete _counts[k]);
   PASS=""; sessionStorage.removeItem("eh_pass"); isAdminMode=false; adminViewingGroup=false; editMode=false; modalOpen=false; hideTip();
   $("#taskModal").classList.remove("show"); $("#setModal").classList.remove("show");
@@ -3342,7 +3359,7 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setView(t.dataset.vie
    study punch clock — kept separate from the project time clock so study hours
    never touch task logged-hours. Each member starts blank; nothing is shared or
    templated. Feature-flagged on db/study-plans.sql. */
-let studyAvail=false, studyInited=false, studyData=null, studyMe="", studyTrack="", studyTimer=null, studySaveT=null, studySetup=false, studyEditMsg="";
+let studyAvail=false, studyInited=false, studyInitP=null, studyData=null, studyMe="", studyTrack="", studyTimer=null, studySaveT=null, studySetup=false, studyEditMsg="";
 const studyRO=()=>isAdminMode;
 const SP_PAL=["#3f62dd","#8b5cf6","#e0922b","#16a34a","#dc2626","#2a8fb0","#9a7d1a","#0ea5e9"];
 const SP_WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], SP_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -3391,7 +3408,9 @@ function spRetime(i,val){ if(!/^\d\d:\d\d$/.test(val)) return; const k=spActiveK
   studyEditMsg=""; p[i].t=c; p.forEach(x=>{ if(x.tr==null) delete x.tr; }); spSetDay(k,p); studySave(); renderStudy(); }
 function spSaveNote(v){ const k=spActiveKey(); studyData.days[k]={punches:spPunches(k),note:(v||"").slice(0,600)}; studySave(); }
 
-async function studyInit(){ if(studyInited) return; studyInited=true; studyAvail=await apiStudyProbe(); const tab=$("#studyTab"); if(tab) tab.style.display=studyAvail?"":"none"; }
+function studyInit(){ if(studyInitP) return studyInitP; studyInitP=(async()=>{ studyInited=true; studyAvail=await apiStudyProbe(); const tab=$("#studyTab"); if(tab) tab.style.display=studyAvail?"":"none"; })(); return studyInitP; }
+// Land on the Study tab after sign-in when the user picked it on the gate; waits for the feature probe.
+function studyLand(){ if(signinDest!=="study") return; studyInit().then(()=>{ if(studyAvail) setView("study"); }); }
 async function studyLoad(){ if(!studyAvail) return; const ms=memberList();
   if(!studyMe||!ms.includes(studyMe)) studyMe=(clockMe&&ms.includes(clockMe))?clockMe:(ms[0]||clockMe||"");
   if(!studyMe){ studyData=spNormalize({}); renderStudy(); return; }
