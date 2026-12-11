@@ -51,7 +51,7 @@ begin
   if length(nb) > 2000 then nb := left(nb, 2000); end if;
   insert into public.task_notes (group_id, task_id, author, body)
   values (gid, p_task, na, nb) returning id into nid;
-  perform public.log_audit(gid, 'task_note', na || ' → ' || p_task);
+  perform public.log_audit('task_note', gid, na || ' → ' || p_task);
   return jsonb_build_object('id',nid,'task',p_task,'author',na,'body',nb,'at', extract(epoch from now())*1000);
 end $$;
 
