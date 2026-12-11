@@ -3460,6 +3460,20 @@ function spWeekCard(){
     wk.append(spH("div",{class:"sp-col"+(r[0]===t?" sp-today":"")}, spH("span",{class:"sp-sm sp-mono",text:spFh(r[1])}), bar, spH("b",{text:SP_WD[spDow(r[0])]}))); });
   return spH("div",{class:"sp-card"}, spH("div",{class:"sp-row sp-bl"},spH("h3",{text:"Last 7 days"}),spH("span",{class:"sp-sm sp-mono",text:spFh(sum)+" studied"})), wk);
 }
+function spCsvCell(v){ v=(v==null?"":String(v)); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function spExportCsv(){
+  const keys=Object.keys(studyData.days).filter(k=>spPunches(k).length).sort();
+  if(!keys.length){ toast("No study sessions to export yet."); return; }
+  const rows=[["Date","Weekday","Studied (h)","Breaks (h)","First in","Last out","Subjects","Note"]];
+  keys.forEach(k=>{ const p=spPunches(k),tt=spTotals(p,Date.now()),acc={}; spBySubject(p,Date.now(),acc);
+    const subs=Object.keys(acc).map(id=>spName(id)+"="+(Math.round(acc[id]/36e5*100)/100)).join("; "),last=p[p.length-1];
+    rows.push([k, SP_WD[spDow(k)], Math.round(tt.study/36e5*100)/100, Math.round(tt.brk/36e5*100)/100, spHm(p[0].t), last.k==="out"?spHm(last.t):"(open)", subs, (studyData.days[k]&&studyData.days[k].note)||""]); });
+  const csv="﻿"+rows.map(r=>r.map(spCsvCell).join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
+  a.href=url; a.download="study-hours-"+((studyMe||"me").replace(/[^a-z0-9]+/gi,"-")||"me")+"-"+spDkey(Date.now())+".csv";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+  toast("Exported "+keys.length+" day"+(keys.length===1?"":"s")+" of study hours.");
+}
 function spLogCard(){
   const keys=Object.keys(studyData.days).filter(k=>spPunches(k).length||(studyData.days[k]&&studyData.days[k].note)).sort().reverse().slice(0,20);
   const tb=spH("tbody");
@@ -3469,7 +3483,7 @@ function spLogCard(){
       spH("td",{class:"sp-mono",text:!p.length?"–":(last.k==="out"?spHm(last.t):"open")}), spH("td",{class:"sp-mono",text:spFdur(tt.study)}),
       spH("td",{class:"sp-mut"}, tr+p.map(x=>SP_KIND[x.k]+" "+spHm(x.t)).join(" · "), nt?spH("span",{class:"sp-lognote",text:nt}):null) )); });
   const tbl=spH("table",{class:"sp-table"}, spH("thead",null,spH("tr",null,spH("th",{text:"Day"}),spH("th",{text:"In"}),spH("th",{text:"Out"}),spH("th",{text:"Studied"}),spH("th",{text:"Sessions & note"}))), tb);
-  return spH("div",{class:"sp-card"}, spH("h3",{text:"Study log"}), spH("div",{class:"sp-logwrap"},tbl));
+  return spH("div",{class:"sp-card"}, spH("div",{class:"sp-row sp-bl"}, spH("h3",{text:"Study log"}), spH("button",{class:"sp-tbtn",disabled:keys.length?false:true,text:"⬇ Export CSV",title:"Download your study hours as a CSV",on:{click:spExportCsv}})), spH("div",{class:"sp-logwrap"},tbl));
 }
 function spSetupCard(){
   const cfg=spCfg(), card=spH("div",{class:"sp-card"});
