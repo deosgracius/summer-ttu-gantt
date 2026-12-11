@@ -948,6 +948,89 @@ input:focus-visible,select:focus-visible{outline:none}
 .namecell[tabindex]{cursor:pointer}
 .namecell:focus-visible{outline:2.5px solid var(--deo); outline-offset:-2px; background:color-mix(in srgb,var(--deo) 10%,var(--panel-solid)); z-index:6}
 .namecell.kbsel{background:color-mix(in srgb,var(--deo) 12%,var(--panel-solid))}
+/* ====== Time clock ====== */
+.clockwrap{max-width:1100px;margin:0 auto;padding:4px 2px 48px}
+.ckgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+.ckcard{background:var(--panel-solid,#fff);border:1px solid var(--line,#e4e7ec);border-radius:16px;padding:18px;box-shadow:var(--card-shadow,0 1px 2px rgba(0,0,0,.04))}
+.ckcard h3{margin:0 0 12px;font-size:14px;letter-spacing:.2px}
+.ckrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.ckbig{font-family:var(--mono,monospace);font-size:46px;font-weight:800;letter-spacing:1px;line-height:1;margin:14px 0 2px}
+.ckbig.run{color:var(--deo,#2563eb)}
+.cksub{color:var(--txt2,#687082);font-size:12.5px}
+.cksel{display:flex;flex-direction:column;gap:5px;min-width:150px;flex:1}
+.cksel label{font-size:11px;color:var(--txt2,#687082);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.cksel select{background:var(--panel2,#f4f6f9);border:1px solid var(--line,#e4e7ec);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--txt,#1a1f2b);width:100%}
+.ckbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.ckbtn{flex:1;min-width:110px;border:1px solid var(--line,#e4e7ec);background:var(--panel2,#f4f6f9);color:var(--txt,#1a1f2b);border-radius:12px;padding:13px 14px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s,filter .15s}
+.ckbtn:hover{filter:brightness(1.03)}.ckbtn:active{transform:translateY(1px)}
+.ckbtn.go{background:var(--deo,#2563eb);color:#fff;border-color:transparent}
+.ckbtn.stop{background:#dc2626;color:#fff;border-color:transparent}
+.ckbtn.brk{background:#eab308;color:#1a1500;border-color:transparent}
+.ckbtn.ghost{background:transparent;flex:0 0 auto;min-width:0;padding:13px 16px}
+.ckbtn:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none}
+.cklive{display:flex;flex-wrap:wrap;gap:8px}
+.ckchip{display:inline-flex;align-items:center;gap:7px;background:var(--panel2,#f4f6f9);border:1px solid var(--line,#e4e7ec);border-radius:999px;padding:5px 12px 5px 8px;font-size:12.5px}
+.ckchip .dot{width:8px;height:8px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px color-mix(in srgb,#16a34a 22%,transparent);animation:ckpulse 1.6s infinite}
+.ckchip.brk .dot{background:#eab308;box-shadow:0 0 0 3px color-mix(in srgb,#eab308 22%,transparent);animation:none}
+@keyframes ckpulse{0%,100%{opacity:1}50%{opacity:.4}}
+.cklog{width:100%;border-collapse:collapse;font-size:12.5px}
+.cklog th{text-align:left;color:var(--txt2,#687082);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:6px 8px;border-bottom:1px solid var(--line,#e4e7ec)}
+.cklog td{padding:7px 8px;border-bottom:1px solid color-mix(in srgb,var(--line,#e4e7ec) 55%,transparent)}
+.cklog tr:last-child td{border-bottom:none}
+.cklog .tdt{color:var(--txt2,#687082);font-family:var(--mono,monospace);font-size:11.5px}
+.ckmeters{display:flex;flex-direction:column;gap:11px}
+.ckmeter .mk{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px}
+.ckmeter .mb{height:8px;border-radius:999px;background:var(--panel2,#eef1f5);overflow:hidden}
+.ckmeter .mb i{display:block;height:100%;border-radius:999px}
+.ckempty{color:var(--txt2,#687082);font-size:13px;padding:10px 2px;display:block}
+@media(max-width:860px){ .ckgrid{grid-template-columns:1fr} }
+/* ====== Attention banner + My work ====== */
+.attnbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:9px 12px;border-radius:12px;
+  background:color-mix(in srgb,#eab308 10%,var(--panel-solid,#fff));border:1px solid color-mix(in srgb,#eab308 36%,var(--line,#e4e7ec))}
+.attn-ico{font-size:14px}
+.attn-lead{font-weight:700;font-size:12.5px;letter-spacing:.2px}
+.attn-spacer{flex:1}
+.attn-chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line,#e4e7ec);background:var(--panel-solid,#fff);color:var(--txt,#1a1f2b);
+  border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;cursor:pointer;transition:filter .15s}
+.attn-chip:hover{filter:brightness(1.04)}
+.attn-chip .ad{width:8px;height:8px;border-radius:50%}
+.attn-chip.over .ad{background:#dc2626}.attn-chip.soon .ad{background:#eab308}
+.attn-x{border:none;background:transparent;color:var(--txt2,#687082);font-size:14px;cursor:pointer;padding:4px 6px;border-radius:8px;line-height:1}
+.attn-x:hover{background:color-mix(in srgb,var(--txt2,#687082) 14%,transparent)}
+.mywork-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line,#e4e7ec);background:var(--panel2,#f4f6f9);color:var(--txt,#1a1f2b);
+  border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;transition:filter .15s}
+.mywork-btn:hover{filter:brightness(1.04)}
+.mw-who{background:var(--panel2,#f4f6f9);border:1px solid var(--line,#e4e7ec);border-radius:9px;padding:5px 9px;font-size:12.5px;color:var(--txt,#1a1f2b)}
+/* ====== Mobile pass (new elements + remaining gaps) ====== */
+@media (max-width:600px){
+  .tab{font-size:12px;padding:9px 7px;gap:5px}
+  .tab svg{width:15px;height:15px}
+  .mywork-btn{min-height:42px}
+  .attnbar{gap:8px;padding:9px 10px}
+  .attn-lead{flex:1 1 100%}
+  .ckbig{font-size:38px}
+  .cksel{min-width:0}
+  .ckbtn{min-height:48px;flex:1 1 100%}
+  .mw-who{min-height:36px}
+  .btable{overflow-x:auto}          /* wide budget tables scroll instead of clipping */
+  .cklog{font-size:12px}
+  .cklog th,.cklog td{padding:6px 5px}
+}
+@media (max-width:420px){ .ckbig{font-size:33px} }
+/* ====== Task notes (in task drawer) ====== */
+.dwnotes{margin-top:4px}
+.tn-list{display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
+.tn-item{background:var(--panel2,#f4f6f9);border:1px solid var(--line,#e4e7ec);border-radius:11px;padding:9px 11px}
+.tn-meta{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--txt2,#687082);margin-bottom:3px}
+.tn-au{font-weight:700;color:var(--txt,#1a1f2b)}
+.tn-at{font-size:11px}
+.tn-del{margin-left:auto;border:none;background:transparent;color:var(--txt2,#687082);cursor:pointer;font-size:12px;padding:2px 5px;border-radius:7px;line-height:1}
+.tn-del:hover{background:color-mix(in srgb,#dc2626 16%,transparent);color:#dc2626}
+.tn-body{font-size:13px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.tn-add{display:flex;gap:8px}
+.tn-add input{flex:1;background:var(--panel2,#f4f6f9);border:1px solid var(--line,#e4e7ec);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--txt,#1a1f2b);font-family:var(--font,inherit)}
+.tn-add input:focus{outline:none;border-color:var(--deo,#2563eb)}
+.tn-add .btn-save{flex:none;padding:9px 16px}
 </style>
 </head>
 <body>
@@ -1120,11 +1203,13 @@ input:focus-visible,select:focus-visible{outline:none}
     <div class="tabs" id="maincontent" tabindex="-1" role="tablist" aria-label="Views">
       <button class="tab active" role="tab" aria-selected="true" data-view="timeline"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Timeline</button>
       <button class="tab" role="tab" aria-selected="false" data-view="budget"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Budget</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="clock" id="clockTab" style="display:none"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Time clock</button>
     </div>
     <button class="tbtn primary" id="addBtn"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg> Add task</button>
   </div>
 
   <div id="viewTimeline">
+  <div id="attnBar" class="attnbar" style="display:none"></div>
   <div class="dash" id="dash"></div>
 
   <div class="controls">
@@ -1133,6 +1218,7 @@ input:focus-visible,select:focus-visible{outline:none}
       <button class="vtab" data-tl="progress" type="button">Progress</button>
       <button class="vtab" data-tl="org" type="button">Organization</button>
     </div>
+    <button class="mywork-btn" id="myWorkBtn" type="button" title="Your overdue, due-soon and in-progress tasks"><svg viewBox="0 0 24 24" fill="none" width="15" height="15"><path d="M12 2.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 18.6l1-5.8L3.5 8.7l5.9-.9L12 2.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> My work</button>
     <div class="search"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <input id="search" placeholder="Search tasks…"></div>
     <div class="chips" id="ownerChips"></div>
@@ -1177,6 +1263,7 @@ input:focus-visible,select:focus-visible{outline:none}
   </div><!-- /viewTimeline -->
 
   <div id="viewBudget" style="display:none"></div>
+  <div id="viewClock" style="display:none"><div class="clockwrap" id="clockWrap"></div></div>
 </div>
 
 <div id="tip"></div>
@@ -1394,6 +1481,15 @@ async function apiAdminAudit(p,lim){ return rpc("admin_audit_log",{admin_p:p,lim
 async function apiAdminSetRegCode(p,code){ return rpc("admin_set_reg_code",{admin_p:p,code}); }
 async function apiAdminChangePasscode(p,newPass){ return rpc("admin_change_passcode",{admin_p:p,new_pass:newPass}); }
 async function apiAdminSetPurgeDays(p,days){ return rpc("admin_set_purge_days",{admin_p:p,days}); }
+/* ---- time clock (feature-flagged; needs db/time-clock.sql applied) ---- */
+async function apiClockProbe(){ try{ await rpc("time_clock_available",{}); return true; }catch(e){ return false; } }
+async function apiPunchLoad(){ return rpc("gantt_punch_load",{p:PASS}); }
+async function apiPunchSave(member,day,sessions,note){ return rpc("gantt_punch_save",{p:PASS,p_member:member,p_day:day,p_sessions:sessions,p_note:note||""}); }
+/* ---- task notes (feature-flagged; needs db/task-notes.sql applied) ---- */
+async function apiNotesProbe(){ try{ await rpc("task_notes_available",{}); return true; }catch(e){ return false; } }
+async function apiNotesLoad(){ return rpc("gantt_notes_load",{p:PASS}); }
+async function apiNotesAdd(taskId,author,body){ return rpc("gantt_notes_add",{p:PASS,p_task:taskId,p_author:author||"",p_body:body}); }
+async function apiNotesDelete(id,author){ return rpc("gantt_notes_delete",{p:PASS,p_id:id,p_author:author||""}); }
 
 /* ====================== GATE ====================== */
 let RECOVERY_ON=false, gateFails=0;
@@ -1407,7 +1503,7 @@ async function tryUnlock(p){
     PASS=p; const d=await apiLogin(p); sessionStorage.setItem("eh_pass",p); gateFails=0;
     $("#gate").style.display="none";
     if(d.admin){ adminRegCodeVal=d.reg_code||""; adminPurgeDays=(d.purge_after_days==null?null:+d.purge_after_days); enterAdmin(d.groups); announce("Signed in as administrator."); }
-    else { isAdminMode=false; apply(d); $("#app").style.display=""; startPolling();
+    else { isAdminMode=false; apply(d); $("#app").style.display=""; startPolling(); clockInit(); notesInit();
       const ap=$("#app"); ap.classList.add("app-enter"); setTimeout(()=>ap.classList.remove("app-enter"),1100); playViewIn($("#viewTimeline"));
       announce("Signed in to "+(cfg.title||"your project")+"."); maybeNudgePasscode(); }
   }catch(e){
@@ -1446,7 +1542,7 @@ function closeRecover(){
       const d=await apiRecoverSetPass(pin,last,np);
       PASS=np; sessionStorage.setItem("eh_pass",np); gateFails=0;
       $("#gate").style.display="none"; $("#screen-recover").style.display="none";
-      isAdminMode=false; apply(d); $("#app").style.display=""; startPolling();
+      isAdminMode=false; apply(d); $("#app").style.display=""; startPolling(); clockInit(); notesInit();
       const ap=$("#app"); ap.classList.add("app-enter"); setTimeout(()=>ap.classList.remove("app-enter"),1100); playViewIn($("#viewTimeline"));
       announce("Recovered and signed in with your new passcode."); toast("Passcode updated — you're signed in.");
     }catch(e){ $("#recerr").textContent = /throttle|too many|locked|rate/i.test(e.message||"")
@@ -1777,7 +1873,7 @@ $("#adminLogout").onclick=()=>{ doLogout(); };
 $("#adminThemeBtn").onclick=()=>setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");
 function doLogout(){
   if(pollTimer){clearTimeout(pollTimer);pollTimer=null;}
-  teardownRealtime();
+  teardownRealtime(); stopClockTick(); punches=[]; clockInited=false; clockAvail=false; taskNotes=[]; notesInited=false; notesAvail=false; { const ct=$("#clockTab"); if(ct) ct.style.display="none"; }
   Object.keys(_counts).forEach(k=>delete _counts[k]);
   PASS=""; sessionStorage.removeItem("eh_pass"); isAdminMode=false; adminViewingGroup=false; editMode=false; modalOpen=false; hideTip();
   $("#taskModal").classList.remove("show"); $("#setModal").classList.remove("show");
@@ -1846,6 +1942,7 @@ async function poll(){
     const d=await apiLoad();
     pollFails=0;
     if(sigOf(d)!==lastSig){ apply(d); flashSync(); }
+    if(clockAvail && curView==="clock") clockRefresh();   // keep the clock live for whoever's watching
     setSync("live");
   }catch(e){ pollFails++; setSync(pollFails>=3?"off":"recon"); }
   scheduleNextPoll();
@@ -2607,7 +2704,7 @@ function renderModel(){
 }
 
 /* ====================== RENDER ALL ====================== */
-function renderAll(){ renderDash(); renderChips(); renderLegend();
+function renderAll(){ renderDash(); renderChips(); renderLegend(); renderAttention();
   const org=(timelineView==="org"), grid=!org;
   const gw=$(".gwrap"); if(gw) gw.style.display=grid?"":"none";
   const ov=$("#orgview"); if(ov) ov.style.display=org?"":"none";
@@ -2705,15 +2802,17 @@ function openTaskDrawer(id){ const t=(tasks||[]).find(x=>x.id===id); if(!t) retu
        </div>
        ${depOn.length?`<div><div class="dw-sec-label">Depends on (${depOn.length})</div><div class="dw-deps">${depOn.map(depRow).join("")}</div></div>`:""}
        ${blocks.length?`<div><div class="dw-sec-label">Blocks (${blocks.length})</div><div class="dw-deps">${blocks.map(depRow).join("")}</div></div>`:""}
+       ${notesAvail?'<div id="dwNotes" class="dwnotes"></div>':''}
      </div>
      <div class="dw-acts"><button class="btn-save" id="dwEdit">Edit task</button><button class="btn-ghost" id="dwClose">Close</button></div>`;
   dr.classList.add("show"); if(sc) sc.classList.add("show"); dr.setAttribute("aria-hidden","false"); modalOpen=true;
   $("#dwEdit").onclick=()=>{ closeTaskDrawer(); openTask(id); };
   $("#dwClose").onclick=closeTaskDrawer;
+  if(notesAvail){ renderTaskNotes(id); notesRefresh(); }
   dr.querySelectorAll(".dw-dep[data-go]").forEach(el=> el.onclick=()=>openTaskDrawer(el.dataset.go));
   const ow=dr.querySelector(".dw-owner"); if(ow) ow.onclick=()=>openMemberProfile(ow.dataset.mem);
 }
-function openMemberProfile(name){ name=ownerCanon(name);
+function openMemberProfile(name, mine){ name=ownerCanon(name);
   const dr=$("#taskDrawer"), sc=$("#drawerScrim"); if(!dr) return;
   const own=(tasks||[]).filter(t=>ownerCanon(t.owner)===name);
   const done=own.filter(t=>(+t.comp||0)>=100).length;
@@ -2721,14 +2820,21 @@ function openMemberProfile(name){ name=ownerCanon(name);
   const hours=own.reduce((s,t)=>s+(+t.logged_hours||0),0);
   const secs=[...new Set(own.map(t=>t.section))];
   const openT=own.filter(t=>(+t.comp||0)<100).slice().sort((a,b)=>(a.w1-b.w1)||(a.w0-b.w0));
+  const ovd=own.filter(taskEndOverdue), soon=own.filter(taskDueSoon);   // overdue (w1<now) vs due this/next week
+  const sc_=statusColors();
   const secRow=s=>{ const list=own.filter(t=>t.section===s); const a=list.length?Math.round(list.reduce((x,t)=>x+(+t.comp||0),0)/list.length):0;
     return `<div class="dw-dep" style="cursor:default"><span class="rmtn">${esc(s)}</span><span class="rmtsub">${list.length} · ${a}%</span></div>`; };
   const taskRow=t=>`<div class="dw-dep" data-go="${t.id}"><span class="rmdot" style="background:${taskStatusColor(t)}"></span><span class="rmtn">${esc(t.name)}</span><span class="rmtsub">${esc(t.section)} · ${+t.comp||0}%</span></div>`;
+  const wkLab=t=>{ const l=(cfg.weeks[t.w1]||{}).label; return l?("ends "+l):""; };
+  const dueRow=t=>`<div class="dw-dep" data-go="${t.id}"><span class="rmdot" style="background:${taskStatusColor(t)}"></span><span class="rmtn">${esc(t.name)}</span><span class="rmtsub">${esc(wkLab(t))} · ${+t.comp||0}%</span></div>`;
+  const members=memberList();
+  const idSel = mine && members.length>1 ? `<select id="mwWho" class="mw-who" aria-label="Whose work to show">${members.map(m=>`<option value="${esc(m)}"${m===name?' selected':''}>${esc(m)}</option>`).join("")}</select>` : "";
   dr.innerHTML =
-    `<div class="dw-head"><div class="dw-eyebrow">Member profile</div>
+    `<div class="dw-head"><div class="dw-eyebrow">${mine?'My work':'Member profile'}</div>
        <div style="display:flex;align-items:center;gap:12px;margin-top:7px">${avatarHTML(name,44)}
-         <div><h3 class="dw-title" style="margin:0">${esc(name)}</h3>
-           <div style="font-size:12.5px;color:var(--txt2);margin-top:2px">${own.length} task${own.length===1?'':'s'} · ${avg}% complete</div></div></div></div>
+         <div style="min-width:0"><h3 class="dw-title" style="margin:0">${esc(name)}</h3>
+           <div style="font-size:12.5px;color:var(--txt2);margin-top:2px">${own.length} task${own.length===1?'':'s'} · ${avg}% complete</div></div>
+         ${idSel?`<span style="margin-left:auto">${idSel}</span>`:''}</div></div>
      <div class="dw-body">
        <div class="dw-grid">
          <div class="dw-field"><div class="k">Tasks</div><div class="v">${own.length}</div></div>
@@ -2736,13 +2842,17 @@ function openMemberProfile(name){ name=ownerCanon(name);
          <div class="dw-field"><div class="k">Hours logged</div><div class="v">${(+hours.toFixed(1))}</div></div>
          <div class="dw-field"><div class="k">Avg completion</div><div class="v">${avg}%</div></div>
        </div>
+       ${ovd.length?`<div><div class="dw-sec-label" style="color:${sc_.behind}">⚠ Overdue (${ovd.length})</div><div class="dw-deps">${ovd.map(dueRow).join("")}</div></div>`:""}
+       ${soon.length?`<div><div class="dw-sec-label" style="color:${sc_.progress}">⏳ Due this week (${soon.length})</div><div class="dw-deps">${soon.map(dueRow).join("")}</div></div>`:""}
        ${secs.length?`<div><div class="dw-sec-label">Sections (${secs.length})</div><div class="dw-deps">${secs.map(secRow).join("")}</div></div>`:""}
        ${openT.length?`<div><div class="dw-sec-label">Open tasks (${openT.length})</div><div class="dw-deps">${openT.map(taskRow).join("")}</div></div>`:`<div><div class="dw-sec-label">Open tasks</div><div class="rmtsub" style="padding:4px 2px">All done 🎉</div></div>`}
      </div>
-     <div class="dw-acts"><button class="btn-ghost" id="dwClose" style="flex:1">Close</button></div>`;
+     <div class="dw-acts">${(mine&&clockAvail)?`<button class="btn-save" id="mwClock" style="flex:1">⏱ Time clock</button>`:''}<button class="btn-ghost" id="dwClose" style="flex:1">Close</button></div>`;
   dr.classList.add("show"); if(sc) sc.classList.add("show"); dr.setAttribute("aria-hidden","false"); modalOpen=true;
   $("#dwClose").onclick=closeTaskDrawer;
   dr.querySelectorAll(".dw-dep[data-go]").forEach(el=> el.onclick=()=>openTaskDrawer(el.dataset.go));
+  const who=$("#mwWho"); if(who) who.onchange=()=>{ clockMe=who.value; localStorage.setItem("eh_clockme",clockMe); openMemberProfile(clockMe,true); };
+  const mc=$("#mwClock"); if(mc) mc.onclick=()=>{ closeTaskDrawer(); const t=document.querySelector('.tab[data-view="clock"]'); if(t) t.click(); };
 }
 function openTask(id){
   modalOpen=true; editingId=id; $("#tmErr").textContent="";
@@ -2957,6 +3067,198 @@ document.addEventListener("keydown",e=>{
   else if((e.key==="Delete"||e.key==="Backspace")&&editMode&&!adminViewingGroup){ e.preventDefault(); delTask(cell.dataset.tid); }
 });
 
+/* ====================== ATTENTION / MY WORK ====================== */
+// "due" = measured against the schedule's current week (cfg.now_week), reusing the
+// same thresholds the Progress view and metric modal already use.
+function taskEndOverdue(t){ return (+t.comp||0)<100 && (+t.w1) < cfg.now_week; }
+function taskDueSoon(t){ return (+t.comp||0)<100 && (+t.w1) >= cfg.now_week && (+t.w1) <= cfg.now_week+1; }
+function overdueTasks(member){ return (tasks||[]).filter(t=>taskEndOverdue(t) && (!member||ownerCanon(t.owner)===member)); }
+function dueSoonTasks(member){ return (tasks||[]).filter(t=>taskDueSoon(t) && (!member||ownerCanon(t.owner)===member)); }
+let attnDismissed=false;
+function renderAttention(){ const bar=$("#attnBar"); if(!bar) return;
+  const ov=overdueTasks(), due=dueSoonTasks();
+  if(attnDismissed || (!ov.length && !due.length)){ bar.style.display="none"; bar.innerHTML=""; return; }
+  const chips=[];
+  if(ov.length)  chips.push(`<button class="attn-chip over" data-attn="over"><span class="ad"></span>${ov.length} overdue</button>`);
+  if(due.length) chips.push(`<button class="attn-chip soon" data-attn="soon"><span class="ad"></span>${due.length} due this week</button>`);
+  bar.innerHTML=`<span class="attn-ico">⚑</span><span class="attn-lead">Needs attention</span>${chips.join("")}<span class="attn-spacer"></span><button class="attn-x" title="Dismiss" aria-label="Dismiss">✕</button>`;
+  bar.style.display="";
+  bar.querySelectorAll("[data-attn]").forEach(b=> b.onclick=()=>{ const k=b.dataset.attn;
+    openTaskList(k==="over"?"Overdue tasks":"Due this week", k==="over"?overdueTasks():dueSoonTasks()); });
+  const x=bar.querySelector(".attn-x"); if(x) x.onclick=()=>{ attnDismissed=true; renderAttention(); };
+}
+function openTaskList(title, arr){ const dr=$("#taskDrawer"), sc=$("#drawerScrim"); if(!dr) return;
+  arr=arr.slice().sort((a,b)=>(a.w1-b.w1)||(a.w0-b.w0));
+  const row=t=>{ const l=(cfg.weeks[t.w1]||{}).label||('W'+((+t.w1)+1));
+    return `<div class="dw-dep" data-go="${t.id}"><span class="rmdot" style="background:${taskStatusColor(t)}"></span><span class="rmtn">${esc(t.name)}</span><span class="rmtsub">${esc(ownerCanon(t.owner))} · ${esc("ends "+l)} · ${+t.comp||0}%</span></div>`; };
+  dr.innerHTML=`<div class="dw-head"><div class="dw-eyebrow">Focus</div><h3 class="dw-title">${esc(title)} (${arr.length})</h3></div>
+    <div class="dw-body">${arr.length?`<div class="dw-deps">${arr.map(row).join("")}</div>`:'<div class="rmtsub" style="padding:4px 2px">Nothing here 🎉</div>'}</div>
+    <div class="dw-acts"><button class="btn-ghost" id="dwClose" style="flex:1">Close</button></div>`;
+  dr.classList.add("show"); if(sc) sc.classList.add("show"); dr.setAttribute("aria-hidden","false"); modalOpen=true;
+  $("#dwClose").onclick=closeTaskDrawer;
+  dr.querySelectorAll(".dw-dep[data-go]").forEach(el=> el.onclick=()=>openTaskDrawer(el.dataset.go));
+}
+function openMyWork(){ const members=memberList(); if(!members.length){ toast("No members yet — add members in Settings."); return; }
+  if(!clockMe||!members.includes(clockMe)) clockMe=members[0];
+  openMemberProfile(clockMe, true);
+}
+
+/* ====================== TASK NOTES ====================== */
+// Lightweight per-task discussion. Notes live in the task_notes table; loaded once the
+// group signs in and refreshed when a task drawer opens. Author = the "I am" identity
+// shared with the clock (clockMe). Feature-flagged on db/task-notes.sql.
+let notesAvail=false, notesInited=false, taskNotes=[];
+async function notesInit(){ if(notesInited) return; notesInited=true;
+  notesAvail=await apiNotesProbe(); if(notesAvail) await notesRefresh(); }
+async function notesRefresh(){ if(!notesAvail) return;
+  try{ const d=await apiNotesLoad(); taskNotes=Array.isArray(d)?d:[]; }catch(e){}
+  const box=$("#dwNotes"); if(box && box.dataset.task) renderTaskNotes(box.dataset.task); }
+function notesFor(taskId){ return taskNotes.filter(n=>n.task===taskId).slice().sort((a,b)=>a.at-b.at); }
+function fmtWhen(ts){ const diff=Date.now()-ts;
+  if(diff<60000) return "just now"; if(diff<3600000) return Math.floor(diff/60000)+"m ago";
+  if(diff<86400000) return Math.floor(diff/3600000)+"h ago";
+  return new Date(ts).toLocaleDateString("en-US",{month:"short",day:"numeric"}); }
+function renderTaskNotes(taskId){ const box=$("#dwNotes"); if(!box) return; box.dataset.task=taskId;
+  const list=notesFor(taskId), me=clockMe||"";
+  const rows=list.map(n=>`<div class="tn-item"><div class="tn-meta"><span class="tn-au">${esc(n.author||"—")}</span><span class="tn-at">${fmtWhen(n.at)}</span>${(n.author&&n.author===me)?`<button class="tn-del" data-del="${esc(n.id)}" title="Delete your note" aria-label="Delete">✕</button>`:''}</div><div class="tn-body">${esc(n.body)}</div></div>`).join("");
+  box.innerHTML=`<div class="dw-sec-label">Notes (${list.length})</div>
+    <div class="tn-list">${rows||'<div class="rmtsub" style="padding:2px 2px 6px">No notes yet — start the thread.</div>'}</div>
+    <div class="tn-add"><input id="tnInput" maxlength="2000" placeholder="${me?('Add a note as '+esc(me)+'…'):'Add a note…'}"><button class="btn-save" id="tnPost">Post</button></div>`;
+  const inp=$("#tnInput"), btn=$("#tnPost");
+  const post=async()=>{ const body=(inp.value||"").trim(); if(!body) return; btn.disabled=true;
+    if(!clockMe){ const ms=memberList(); clockMe=ms[0]||"Anon"; localStorage.setItem("eh_clockme",clockMe); }
+    try{ const n=await apiNotesAdd(taskId,clockMe,body); if(n&&n.id) taskNotes.unshift(n); inp.value=""; renderTaskNotes(taskId); }
+    catch(e){ toast("Couldn't post the note."); } finally{ btn.disabled=false; } };
+  if(btn) btn.onclick=post;
+  if(inp) inp.onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); post(); } };
+  box.querySelectorAll("[data-del]").forEach(b=> b.onclick=async()=>{ const id=b.dataset.del;
+    try{ await apiNotesDelete(id,clockMe); taskNotes=taskNotes.filter(n=>n.id!==id); renderTaskNotes(taskId); }catch(e){ toast("Couldn't delete the note."); } }); }
+
+/* ====================== TIME CLOCK ====================== */
+// Per-group punch clock. Sessions live in the time_punches table (synced live on the
+// group's realtime channel); a finished session's hours are credited to the task's
+// hours_by_week for that week, so they flow into the dashboard, workload and budget.
+let clockAvail=false, clockInited=false, punches=[], clockTimer=null, clockBusy=false;
+let clockMe=localStorage.getItem("eh_clockme")||"", clockTask=localStorage.getItem("eh_clocktask")||"";
+const clockRO=()=>isAdminMode;                         // admin views groups read-only
+function clockDayStr(){ return liveToday(); }
+function weekIndexForDate(dayStr){ const s=(budget&&budget.start)?pDate(budget.start):null; if(!s||isNaN(s)) return cfg.now_week||0;
+  const wk=Math.floor((pDate(dayStr)-s)/(7*86400000)); return Math.max(0,Math.min((NW()||1)-1,wk)); }
+function sessOf(row){ return (row&&Array.isArray(row.sessions))?row.sessions:[]; }
+function openSess(row){ return sessOf(row).find(s=>!s.out); }
+function myRowToday(){ const day=clockDayStr(); return punches.find(p=>p.member===clockMe && p.day===day); }
+function sessNetMs(s,now){ const end=s.out||now||Date.now(); let ms=end-s.in;
+  (s.breaks||[]).forEach(b=>{ if(b.s){ const be=b.e||s.out||now||Date.now(); ms-=Math.max(0,be-b.s); } }); return Math.max(0,ms); }
+function dayTotalMs(row,now){ return sessOf(row).reduce((a,s)=>a+sessNetMs(s,now),0); }
+function fmtDur(ms){ const t=Math.max(0,Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;
+  return (h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(s).padStart(2,"0"); }
+function fmtClock(ts){ return new Date(ts).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}); }
+
+async function clockInit(){ if(clockInited) return; clockInited=true;
+  clockAvail=await apiClockProbe(); const tab=$("#clockTab"); if(tab) tab.style.display=clockAvail?"":"none";
+  if(clockAvail) await clockRefresh(); }
+async function clockRefresh(){ if(!clockAvail) return;
+  try{ const d=await apiPunchLoad(); punches=Array.isArray(d)?d:[]; if(curView==="clock") renderClock(); }catch(e){} }
+async function savePunches(sessions,note){ const day=clockDayStr(), me=clockMe;
+  let row=myRowToday(); if(!row){ row={member:me,day,sessions:[],note:""}; punches.unshift(row); }
+  row.sessions=sessions; if(note!=null) row.note=note;
+  try{ await apiPunchSave(me,day,sessions,row.note); }catch(e){ toast("Couldn't save the clock — check your connection."); }
+}
+// credit (or, with a negative delta, reverse) hours onto a task's current-week bucket
+async function creditHoursToTask(taskId,dayStr,hours){ if(!taskId||!hours) return;
+  const doSave=async()=>{ const t=tasks.find(x=>x.id===taskId); if(!t) return false;
+    const hbw={...(t.hours_by_week||{})}, wk=weekIndexForDate(dayStr);
+    hbw[wk]=Math.max(0, Math.round(((+hbw[wk]||0)+hours)*100)/100); if(!hbw[wk]) delete hbw[wk];
+    const logged=Object.values(hbw).reduce((a,v)=>a+(+v||0),0);
+    const rec={...t,hours_by_week:hbw,logged_hours:logged}; if(t.updated_at) rec.updated_at=t.updated_at;
+    upsertLocal(await apiSave(rec)); return true; };
+  try{ await doSave(); }
+  catch(e){ if(String((e&&e.message)||e).toLowerCase().includes("conflict")){ try{ apply(await apiLoad()); await doSave(); }catch(_){} } }
+  renderAll();
+}
+async function clockPunchIn(){ if(clockBusy||clockRO()||!clockMe||!clockTask) return;
+  const row=myRowToday(); if(openSess(row)) return; clockBusy=true;
+  const ss=sessOf(row).slice(); ss.push({task:clockTask,in:Date.now(),breaks:[],out:null});
+  await savePunches(ss); clockBusy=false; renderClock(); toast("Punched in"); }
+async function clockBreak(){ if(clockBusy||clockRO()||!clockMe) return; const row=myRowToday(); const op=openSess(row); if(!op) return;
+  clockBusy=true; op.breaks=op.breaks||[]; const last=op.breaks[op.breaks.length-1];
+  if(last&&!last.e){ last.e=Date.now(); toast("Back from break"); } else { op.breaks.push({s:Date.now()}); toast("On break"); }
+  await savePunches(sessOf(row)); clockBusy=false; renderClock(); }
+async function clockPunchOut(){ if(clockBusy||clockRO()||!clockMe) return; const row=myRowToday(); const op=openSess(row); if(!op) return;
+  clockBusy=true; const now=Date.now(); const last=(op.breaks||[])[(op.breaks||[]).length-1]; if(last&&!last.e) last.e=now;
+  op.out=now; const h=Math.round(sessNetMs(op,now)/3600000*100)/100; op.h=h; op.wk=weekIndexForDate(row.day);
+  await savePunches(sessOf(row)); await creditHoursToTask(op.task,row.day,h);
+  clockBusy=false; renderClock(); toast(`Punched out · +${fmtH(h)}h logged`); }
+async function clockUndoLast(){ if(clockRO()) return; const row=myRowToday(); const ss=sessOf(row).slice(); if(!ss.length) return;
+  const last=ss[ss.length-1];
+  if(last.out){ if(!confirm("Remove your last finished session and subtract the hours it logged?")) return;
+    if(last.h) await creditHoursToTask(last.task,row.day,-last.h); }
+  ss.pop(); await savePunches(ss); renderClock(); toast("Removed last session"); }
+
+function startClockTick(){ stopClockTick(); clockTimer=setInterval(()=>{ if(curView==="clock"&&!document.hidden) updateClockLive(); },1000); }
+function stopClockTick(){ if(clockTimer){ clearInterval(clockTimer); clockTimer=null; } }
+function updateClockLive(){ const row=myRowToday(), now=Date.now(), op=openSess(row);
+  const big=$("#ckBig"); if(big){ big.textContent=fmtDur(op?sessNetMs(op,now):0); big.classList.toggle("run",!!op); }
+  const td=$("#ckToday"); if(td) td.textContent=fmtH(Math.round(dayTotalMs(row,now)/3600000*100)/100)+"h today"; }
+
+function renderClock(){
+  const wrap=$("#clockWrap"); if(!wrap) return;
+  if(!clockAvail){ wrap.innerHTML=`<div class="ckcard"><h3>⏱ Time clock</h3><div class="ckempty">The time clock isn't enabled for this project yet.<br>Admin: run <code>db/time-clock.sql</code> in the Supabase SQL editor, then reload.</div></div>`; return; }
+  const members=memberList(); if(!clockMe||!members.includes(clockMe)) clockMe=members[0]||"";
+  const myTasks=tasks.filter(t=>{const o=ownerCanon(t.owner);return o===clockMe||o==="Shared";}).slice().sort((a,b)=>(a.comp-b.comp)||(a.w0-b.w0));
+  const pool=myTasks.length?myTasks:tasks;
+  if(pool.length && !pool.some(t=>t.id===clockTask)) clockTask=pool[0].id;
+  const day=clockDayStr(), row=myRowToday(), now=Date.now(), op=openSess(row);
+  const onBreak=op&&(op.breaks||[]).some(b=>b.s&&!b.e);
+  const taskName=id=>{const t=tasks.find(x=>x.id===id);return t?t.name:"—";};
+  const memOpts=members.map(m=>`<option value="${esc(m)}"${m===clockMe?" selected":""}>${esc(m)}</option>`).join("");
+  const taskOpts=pool.map(t=>`<option value="${esc(t.id)}"${t.id===clockTask?" selected":""}>${esc(t.name)} · ${esc(ownerCanon(t.owner))}</option>`).join("");
+  const liveChips=punches.filter(p=>p.day===day).map(p=>{ const o=openSess(p); if(!o) return "";
+    const br=(o.breaks||[]).some(b=>b.s&&!b.e); return `<span class="ckchip${br?' brk':''}"><span class="dot"></span>${esc(p.member)}${br?' · break':''}</span>`; }).filter(Boolean).join("");
+  const recent=[]; punches.forEach(p=> sessOf(p).forEach(s=>{ if(s.out) recent.push({member:p.member,s}); }));
+  recent.sort((a,b)=>b.s.out-a.s.out);
+  const logRows=recent.slice(0,14).map(r=>`<tr><td>${esc(r.member)}</td><td>${esc(taskName(r.s.task))}</td><td class="tdt">${fmtClock(r.s.in)}–${fmtClock(r.s.out)}</td><td style="text-align:right">${fmtH(r.s.h!=null?r.s.h:Math.round(sessNetMs(r.s)/3600000*100)/100)}h</td></tr>`).join("");
+  const totals=members.map(m=>{ const pr=punches.find(p=>p.member===m&&p.day===day); return {m,ms:pr?dayTotalMs(pr,now):0}; });
+  const maxMs=Math.max(1,...totals.map(x=>x.ms));
+  const meters=totals.map(x=>`<div class="ckmeter"><div class="mk"><span>${esc(x.m)}</span><span>${fmtH(Math.round(x.ms/3600000*100)/100)}h</span></div><div class="mb"><i style="width:${Math.round(x.ms/maxMs*100)}%;background:${ownerColor(x.m)}"></i></div></div>`).join("");
+  const ro=clockRO();
+  wrap.innerHTML=`
+   <div class="ckgrid">
+     <div class="ckcard">
+       <h3>⏱ Time clock${ro?' · read-only':''}</h3>
+       <div class="ckrow">
+         <div class="cksel"><label>Who</label><select id="ckMe" ${ro?'disabled':''}>${memOpts||'<option>No members</option>'}</select></div>
+         <div class="cksel"><label>Working on</label><select id="ckTask" ${(op||ro)?'disabled':''}>${taskOpts||'<option>No tasks yet</option>'}</select></div>
+       </div>
+       <div class="ckbig ${op?'run':''}" id="ckBig">${fmtDur(op?sessNetMs(op,now):0)}</div>
+       <div class="cksub"><span id="ckToday">${fmtH(Math.round(dayTotalMs(row,now)/3600000*100)/100)}h today</span>${op?` · on ${esc(taskName(op.task))}${onBreak?' · break':''}`:''}</div>
+       <div class="ckbtns">
+         ${op?`<button class="ckbtn brk" id="ckBreak" ${ro?'disabled':''}>${onBreak?'End break':'Break'}</button><button class="ckbtn stop" id="ckOut" ${ro?'disabled':''}>Punch out</button>`
+             :`<button class="ckbtn go" id="ckIn" ${(!clockTask||ro)?'disabled':''}>Punch in</button>`}
+         <button class="ckbtn ghost" id="ckUndo" ${(sessOf(row).length&&!ro)?'':'disabled'}>Undo last</button>
+       </div>
+       <div class="cksub" style="margin-top:14px">Finished sessions add to the task's logged hours for the current week — they roll up into the dashboard and the budget automatically.</div>
+     </div>
+     <div class="ckcard">
+       <h3>On the clock now</h3>
+       <div class="cklive">${liveChips||'<span class="ckempty">Nobody is punched in right now.</span>'}</div>
+       <h3 style="margin-top:20px">Today by member</h3>
+       <div class="ckmeters">${meters||'<span class="ckempty">No time logged today.</span>'}</div>
+     </div>
+   </div>
+   <div class="ckcard" style="margin-top:18px">
+     <h3>Recent sessions</h3>
+     ${logRows?`<table class="cklog"><thead><tr><th>Member</th><th>Task</th><th>When</th><th style="text-align:right">Logged</th></tr></thead><tbody>${logRows}</tbody></table>`:'<div class="ckempty">No finished sessions yet — punch in to get started.</div>'}
+   </div>`;
+  const meSel=$("#ckMe"); if(meSel) meSel.onchange=()=>{ clockMe=meSel.value; localStorage.setItem("eh_clockme",clockMe); clockTask=""; renderClock(); };
+  const tkSel=$("#ckTask"); if(tkSel) tkSel.onchange=()=>{ clockTask=tkSel.value; localStorage.setItem("eh_clocktask",clockTask); const ib=$("#ckIn"); if(ib) ib.disabled=!clockTask||ro; };
+  const ib=$("#ckIn"); if(ib) ib.onclick=clockPunchIn;
+  const brk=$("#ckBreak"); if(brk) brk.onclick=clockBreak;
+  const ob=$("#ckOut"); if(ob) ob.onclick=clockPunchOut;
+  const ub=$("#ckUndo"); if(ub) ub.onclick=clockUndoLast;
+  startClockTick();
+}
+
 /* ====================== TABS ====================== */
 // re-trigger entrance choreography on a container (auto-clears so background re-renders don't replay)
 function playViewIn(el){ if(!el) return; el.classList.remove("view-in"); void el.offsetWidth; el.classList.add("view-in");
@@ -2965,13 +3267,17 @@ function setView(v){ curView=v; hideTip();
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===v));
   $("#viewTimeline").style.display = v==="timeline"?"":"none";
   $("#viewBudget").style.display = v==="budget"?"":"none";
+  const vc=$("#viewClock"); if(vc) vc.style.display = v==="clock"?"":"none";
   $("#addBtn").style.display = v==="timeline"?"":"none";
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.view===v?"true":"false"));
   if(v==="timeline" && $("#grid").children.length) placeOverlay();
-  playViewIn(v==="budget"?$("#viewBudget"):$("#viewTimeline"));
-  announce(v==="budget"?"Budget view":"Timeline view");
+  if(v!=="clock") stopClockTick();
+  if(v==="clock"){ renderClock(); clockRefresh(); }
+  playViewIn(v==="clock"?vc:(v==="budget"?$("#viewBudget"):$("#viewTimeline")));
+  announce(v==="clock"?"Time clock view":v==="budget"?"Budget view":"Timeline view");
 }
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setView(t.dataset.view));
+{ const mw=$("#myWorkBtn"); if(mw) mw.onclick=openMyWork; }
 
 /* ====================== BUDGET ====================== */
 const num=x=>+x||0;
