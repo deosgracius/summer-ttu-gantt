@@ -64,7 +64,7 @@ begin
   on conflict (group_id, member, day)
   do update set sessions = excluded.sessions, note = excluded.note, updated_at = now();
 
-  perform public.log_audit(gid, 'time_punch', nm || ' ' || to_char(p_day,'YYYY-MM-DD'));
+  perform public.log_audit('time_punch', gid, nm || ' ' || to_char(p_day,'YYYY-MM-DD'));
   return jsonb_build_object('ok', true);
 end $$;
 
