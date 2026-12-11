@@ -783,12 +783,6 @@ button:not(:disabled):active,.tbtn:active,.chip:active,.tab:active,.hp-act:activ
 .gtabs{display:flex; gap:4px; background:#eef1f6; border-radius:8px; padding:4px; margin:22px 0 18px}
 .gtab{flex:1; padding:8px; border-radius:6px; font-size:13px; font-weight:600; background:transparent; color:#64748b}
 .gtab.active{background:#fff; color:#1a202c; box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.destcap{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#64748b; font-weight:700; margin-bottom:7px}
-.destpick{display:flex; gap:4px; background:#eef1f6; border-radius:8px; padding:4px; margin:0 0 16px}
-.destopt{flex:1; padding:10px 8px; border-radius:6px; font-size:13px; font-weight:600; background:transparent; color:#64748b; display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; border:0}
-.destopt:hover{color:#1a202c}
-.destopt.active{background:#fff; color:#1a202c; box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.destopt svg{width:17px; height:17px; flex:none}
 #screen-register .notus-label{margin-top:13px}
 #screen-register .notus-label:first-child{margin-top:0}
 .rg2{display:flex; gap:10px}.rg2>div{flex:1}
@@ -1060,11 +1054,6 @@ input:focus-visible,select:focus-visible{outline:none}
 
       <!-- LOGIN -->
       <div class="gscreen" id="screen-login">
-        <div class="destcap">Open</div>
-        <div class="destpick" id="destPick" role="group" aria-label="What to open after signing in">
-          <button type="button" class="destopt active" data-dest="project" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16V9M12 16V6M16 16v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Gantt &amp; Budget</button>
-          <button type="button" class="destopt" data-dest="study" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 015.5 4H19a1 1 0 011 1v13.5a1.5 1.5 0 01-1.5 1.5H6a2 2 0 01-2-2V5.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h7M8 13h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Study</button>
-        </div>
         <label class="notus-label" for="gatepass">Passcode</label>
         <input id="gatepass" class="notus-input" type="password" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autofocus>
         <div class="gateerr" id="gateerr"></div>
@@ -1215,7 +1204,6 @@ input:focus-visible,select:focus-visible{outline:none}
       <button class="tab active" role="tab" aria-selected="true" data-view="timeline"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h10M4 12h16M4 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Timeline</button>
       <button class="tab" role="tab" aria-selected="false" data-view="budget"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Budget</button>
       <button class="tab" role="tab" aria-selected="false" data-view="clock" id="clockTab" style="display:none"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Time clock</button>
-      <button class="tab" role="tab" aria-selected="false" data-view="study" id="studyTab" style="display:none"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 015.5 4H19a1 1 0 011 1v13.5a1.5 1.5 0 01-1.5 1.5H6a2 2 0 01-2-2V5.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h7M8 13h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Study</button>
     </div>
     <button class="tbtn primary" id="addBtn"><svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg> Add task</button>
   </div>
@@ -1276,55 +1264,7 @@ input:focus-visible,select:focus-visible{outline:none}
 
   <div id="viewBudget" style="display:none"></div>
   <div id="viewClock" style="display:none"><div class="clockwrap" id="clockWrap"></div></div>
-  <div id="viewStudy" style="display:none"><div id="studyWrap"></div></div>
 </div>
-
-<style>
-#viewStudy{ max-width:1100px; margin:0 auto }
-#viewStudy .sp-head{ display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px }
-#viewStudy .sp-hl b{ font-size:18px }
-#viewStudy .sp-mut{ color:var(--mut) } #viewStudy .sp-sm{ font-size:12.5px } #viewStudy .sp-mono{ font-family:var(--mono);font-variant-numeric:tabular-nums }
-#viewStudy .sp-who{ font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px }
-#viewStudy .sp-sel,#viewStudy input,#viewStudy textarea{ font:inherit;color:var(--txt);background:var(--input-bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px }
-#viewStudy .sp-tbtn{ font:inherit;font-weight:600;font-size:13px;color:var(--txt);background:var(--sec-bg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer }
-#viewStudy .sp-tbtn.on{ background:var(--deo);border-color:var(--deo);color:#fff }
-#viewStudy .sp-banner{ border:1px solid var(--line);border-left:3px solid var(--both);background:var(--panel);border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:12px }
-#viewStudy .sp-card{ background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px }
-#viewStudy .sp-card h3{ font-size:16px;margin:0 } #viewStudy .sp-h4{ font-size:14px;margin:16px 0 8px }
-#viewStudy .sp-row{ display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap } #viewStudy .sp-bl{ align-items:baseline }
-#viewStudy .sp-big{ font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:clamp(40px,10vw,56px);font-weight:700;line-height:1;letter-spacing:-.02em;margin-top:6px }
-#viewStudy .sp-big.run{ color:var(--deo) }
-#viewStudy .sp-pill{ font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--mut) }
-#viewStudy .sp-pill.in{ color:var(--ok);border-color:var(--ok) } #viewStudy .sp-pill.brk{ color:var(--both);border-color:var(--both) }
-#viewStudy .sp-sub{ display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:8px 0 }
-#viewStudy .sp-field{ display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);margin-top:8px }
-#viewStudy .sp-btns{ display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px }
-#viewStudy .sp-btn{ font:inherit;font-weight:600;border:1px solid var(--line);background:var(--sec-bg);color:var(--txt);border-radius:8px;padding:11px;cursor:pointer;min-height:44px }
-#viewStudy .sp-btn.primary{ background:var(--deo);border-color:var(--deo);color:#fff } #viewStudy .sp-btn:disabled{ opacity:.45;cursor:not-allowed }
-#viewStudy .sp-link{ background:none;border:none;color:var(--mut);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:4px 0;margin-top:6px }
-#viewStudy .sp-plist{ display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:13px }
-#viewStudy .sp-prow{ display:flex;align-items:center;gap:10px } #viewStudy .sp-prow input{ font-family:var(--mono) }
-#viewStudy .sp-err{ color:var(--bad);font-size:12.5px }
-#viewStudy .sp-note{ width:100%;resize:vertical;min-height:52px }
-#viewStudy .sp-trackgrid{ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px }
-#viewStudy .sp-trk{ border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px }
-#viewStudy .sp-trkh{ display:flex;align-items:center;gap:8px;font-size:14px }
-#viewStudy .sp-dot{ width:10px;height:10px;border-radius:3px;background:var(--mut);display:inline-block;flex:none }
-#viewStudy .sp-meter{ height:8px;border-radius:4px;background:var(--sec-bg);border:1px solid var(--line);overflow:hidden } #viewStudy .sp-meter i{ display:block;height:100%;background:var(--deo) }
-#viewStudy .sp-miles{ list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px }
-#viewStudy .sp-miles label{ display:flex;gap:8px;align-items:baseline;font-size:13.5px } #viewStudy .sp-d{ min-width:52px;color:var(--mut) } #viewStudy .sp-late{ color:var(--bad);font-weight:600 }
-#viewStudy .sp-week{ display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:12px }
-#viewStudy .sp-col{ display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px } #viewStudy .sp-col.sp-today b{ color:var(--deo) }
-#viewStudy .sp-bar{ position:relative;width:100%;max-width:50px;height:110px;background:var(--sec-bg);border:1px solid var(--line);border-radius:6px;overflow:hidden } #viewStudy .sp-bar i{ position:absolute;left:0;right:0;bottom:0;background:var(--deo) }
-#viewStudy .sp-logwrap{ overflow-x:auto;margin-top:8px } #viewStudy .sp-table{ border-collapse:collapse;width:100%;min-width:520px;font-size:13px }
-#viewStudy .sp-table th,#viewStudy .sp-table td{ text-align:left;padding:6px 9px;border-bottom:1px solid var(--line);vertical-align:top } #viewStudy .sp-table th{ color:var(--mut);font-weight:600;font-size:12px }
-#viewStudy .sp-lognote{ display:block;color:var(--txt);margin-top:2px }
-#viewStudy .sp-edit{ display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap } #viewStudy .sp-tname{ flex:1;min-width:140px } #viewStudy .sp-tnum{ width:84px }
-#viewStudy input[type=color]{ width:40px;height:34px;padding:0 }
-#viewStudy .sp-x{ width:34px;height:34px;border:1px solid var(--line);background:var(--sec-bg);border-radius:8px;color:var(--mut);cursor:pointer;font-weight:700 }
-#viewStudy .sp-add{ border:1px dashed var(--line);background:none;border-radius:8px;padding:8px 12px;color:var(--deo);font-weight:600;cursor:pointer }
-@media (max-width:620px){ #viewStudy .sp-trackgrid,#viewStudy .sp-miles,#viewStudy .sp-btns{ grid-template-columns:minmax(0,1fr) } }
-</style>
 
 <div id="tip"></div>
 <div class="toast" id="toast"></div>
@@ -1545,10 +1485,6 @@ async function apiAdminSetPurgeDays(p,days){ return rpc("admin_set_purge_days",{
 async function apiClockProbe(){ try{ await rpc("time_clock_available",{}); return true; }catch(e){ return false; } }
 async function apiPunchLoad(){ return rpc("gantt_punch_load",{p:PASS}); }
 async function apiPunchSave(member,day,sessions,note){ return rpc("gantt_punch_save",{p:PASS,p_member:member,p_day:day,p_sessions:sessions,p_note:note||""}); }
-/* ---- study plans (feature-flagged; needs db/study-plans.sql applied) ---- */
-async function apiStudyProbe(){ try{ await rpc("study_available",{}); return true; }catch(e){ return false; } }
-async function apiStudyLoad(member){ return rpc("gantt_study_load",{p:PASS,p_member:member}); }
-async function apiStudySave(member,data){ return rpc("gantt_study_save",{p:PASS,p_member:member,p_data:data}); }
 /* ---- task notes (feature-flagged; needs db/task-notes.sql applied) ---- */
 async function apiNotesProbe(){ try{ await rpc("task_notes_available",{}); return true; }catch(e){ return false; } }
 async function apiNotesLoad(){ return rpc("gantt_notes_load",{p:PASS}); }
@@ -1556,7 +1492,7 @@ async function apiNotesAdd(taskId,author,body){ return rpc("gantt_notes_add",{p:
 async function apiNotesDelete(id,author){ return rpc("gantt_notes_delete",{p:PASS,p_id:id,p_author:author||""}); }
 
 /* ====================== GATE ====================== */
-let RECOVERY_ON=false, gateFails=0, signinDest=((()=>{try{return localStorage.getItem("eh_dest");}catch(e){return"";}})()==="study"?"study":"project");
+let RECOVERY_ON=false, gateFails=0;
 async function tryUnlock(p){
   // "changeme123" is a universal trigger for the self-service reset flow
   if((p||"").toLowerCase()==="changeme123"){
@@ -1567,8 +1503,8 @@ async function tryUnlock(p){
     PASS=p; const d=await apiLogin(p); sessionStorage.setItem("eh_pass",p); gateFails=0;
     $("#gate").style.display="none";
     if(d.admin){ adminRegCodeVal=d.reg_code||""; adminPurgeDays=(d.purge_after_days==null?null:+d.purge_after_days); enterAdmin(d.groups); announce("Signed in as administrator."); }
-    else { isAdminMode=false; apply(d); $("#app").style.display=""; startPolling(); clockInit(); notesInit(); studyInit();
-      const ap=$("#app"); ap.classList.add("app-enter"); setTimeout(()=>ap.classList.remove("app-enter"),1100); playViewIn($("#viewTimeline")); studyLand();
+    else { isAdminMode=false; apply(d); $("#app").style.display=""; startPolling(); clockInit(); notesInit();
+      const ap=$("#app"); ap.classList.add("app-enter"); setTimeout(()=>ap.classList.remove("app-enter"),1100); playViewIn($("#viewTimeline"));
       announce("Signed in to "+(cfg.title||"your project")+"."); maybeNudgePasscode(); }
   }catch(e){
     PASS=""; sessionStorage.removeItem("eh_pass");
@@ -1606,8 +1542,8 @@ function closeRecover(){
       const d=await apiRecoverSetPass(pin,last,np);
       PASS=np; sessionStorage.setItem("eh_pass",np); gateFails=0;
       $("#gate").style.display="none"; $("#screen-recover").style.display="none";
-      isAdminMode=false; apply(d); $("#app").style.display=""; startPolling(); clockInit(); notesInit(); studyInit();
-      const ap=$("#app"); ap.classList.add("app-enter"); setTimeout(()=>ap.classList.remove("app-enter"),1100); playViewIn($("#viewTimeline")); studyLand();
+      isAdminMode=false; apply(d); $("#app").style.display=""; startPolling(); clockInit(); notesInit();
+      const ap=$("#app"); ap.classList.add("app-enter"); setTimeout(()=>ap.classList.remove("app-enter"),1100); playViewIn($("#viewTimeline"));
       announce("Recovered and signed in with your new passcode."); toast("Passcode updated — you're signed in.");
     }catch(e){ $("#recerr").textContent = /throttle|too many|locked|rate/i.test(e.message||"")
         ? "Too many attempts — wait a minute and try again."
@@ -1621,12 +1557,6 @@ apiRecoveryAvailable().then(v=>{ RECOVERY_ON=v;
 });
 $("#gatebtn").onclick=()=>tryUnlock($("#gatepass").value.trim());
 $("#gatepass").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock($("#gatepass").value.trim());});
-/* ---- sign-in destination picker (Gantt & Budget vs Study) ---- */
-(function initDestPick(){ const box=$("#destPick"); if(!box) return;
-  const paint=()=>box.querySelectorAll(".destopt").forEach(b=>{ const on=b.dataset.dest===signinDest; b.classList.toggle("active",on); b.setAttribute("aria-pressed",on?"true":"false"); });
-  box.querySelectorAll(".destopt").forEach(b=>b.addEventListener("click",()=>{ signinDest=b.dataset.dest; try{localStorage.setItem("eh_dest",signinDest);}catch(e){} paint(); }));
-  paint();
-})();
 
 /* ---- strong-passcode policy (shared by the nudge, Settings, and recovery) ----
    Canonical + unit-tested in src/logic.js (pwTests / validateStrongPass) — keep in sync. */
@@ -1944,7 +1874,6 @@ $("#adminThemeBtn").onclick=()=>setTheme(document.documentElement.getAttribute("
 function doLogout(){
   if(pollTimer){clearTimeout(pollTimer);pollTimer=null;}
   teardownRealtime(); stopClockTick(); punches=[]; clockInited=false; clockAvail=false; taskNotes=[]; notesInited=false; notesAvail=false; { const ct=$("#clockTab"); if(ct) ct.style.display="none"; }
-  stopStudyTick(); studyInited=false; studyInitP=null; studyAvail=false; studyData=null; studyMe=""; { const st=$("#studyTab"); if(st) st.style.display="none"; }
   Object.keys(_counts).forEach(k=>delete _counts[k]);
   PASS=""; sessionStorage.removeItem("eh_pass"); isAdminMode=false; adminViewingGroup=false; editMode=false; modalOpen=false; hideTip();
   $("#taskModal").classList.remove("show"); $("#setModal").classList.remove("show");
@@ -3339,209 +3268,16 @@ function setView(v){ curView=v; hideTip();
   $("#viewTimeline").style.display = v==="timeline"?"":"none";
   $("#viewBudget").style.display = v==="budget"?"":"none";
   const vc=$("#viewClock"); if(vc) vc.style.display = v==="clock"?"":"none";
-  const vs=$("#viewStudy"); if(vs) vs.style.display = v==="study"?"":"none";
   $("#addBtn").style.display = v==="timeline"?"":"none";
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.view===v?"true":"false"));
   if(v==="timeline" && $("#grid").children.length) placeOverlay();
   if(v!=="clock") stopClockTick();
-  if(v!=="study") stopStudyTick();
   if(v==="clock"){ renderClock(); clockRefresh(); }
-  if(v==="study"){ if(studyData) renderStudy(); else studyLoad(); startStudyTick(); }
-  playViewIn(v==="study"?vs:(v==="clock"?vc:(v==="budget"?$("#viewBudget"):$("#viewTimeline"))));
-  announce(v==="study"?"Study plan view":v==="clock"?"Time clock view":v==="budget"?"Budget view":"Timeline view");
+  playViewIn(v==="clock"?vc:(v==="budget"?$("#viewBudget"):$("#viewTimeline")));
+  announce(v==="clock"?"Time clock view":v==="budget"?"Budget view":"Timeline view");
 }
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setView(t.dataset.view));
 { const mw=$("#myWorkBtn"); if(mw) mw.onclick=openMyWork; }
-
-/* ====================== STUDY (per-member study plan tab) ======================
-   A private study tracker for each group member, stored per (group, member) in
-   Supabase (study_plans). Own subjects, hour targets, milestones and a dedicated
-   study punch clock — kept separate from the project time clock so study hours
-   never touch task logged-hours. Each member starts blank; nothing is shared or
-   templated. Feature-flagged on db/study-plans.sql. */
-let studyAvail=false, studyInited=false, studyInitP=null, studyData=null, studyMe="", studyTrack="", studyTimer=null, studySaveT=null, studySetup=false, studyEditMsg="";
-const studyRO=()=>isAdminMode;
-const SP_PAL=["#3f62dd","#8b5cf6","#e0922b","#16a34a","#dc2626","#2a8fb0","#9a7d1a","#0ea5e9"];
-const SP_WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], SP_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const SP_KIND={in:"In",brk:"Break",back:"Back",out:"Out"};
-function spTid(){ return "s"+Math.random().toString(36).slice(2,8); }
-function spDefault(){ return {tracks:[{id:spTid(),name:"Subject 1",color:SP_PAL[0]},{id:spTid(),name:"Subject 2",color:SP_PAL[1]},{id:spTid(),name:"Subject 3",color:SP_PAL[2]}],start:"",end:"",targets:{},schedule:[],milestones:[]}; }
-function spNormalize(d){ d=(d&&typeof d==="object")?d:{};
-  const c=(d.cfg&&typeof d.cfg==="object")?d.cfg:null;
-  const cfg = c ? { tracks:Array.isArray(c.tracks)?c.tracks:[], start:c.start||"", end:c.end||"", targets:(c.targets&&typeof c.targets==="object")?c.targets:{}, schedule:[], milestones:Array.isArray(c.milestones)?c.milestones:[] } : spDefault();
-  return { cfg, days:(d.days&&typeof d.days==="object")?d.days:{} }; }
-function spH(tag,a){ const e=document.createElement(tag); if(a) for(const k in a){ if(k==="text")e.textContent=a[k]; else if(k==="html")e.innerHTML=a[k]; else if(k==="on"){ for(const ev in a.on) e.addEventListener(ev,a.on[ev]); } else if(a[k]!==false&&a[k]!=null) e.setAttribute(k,a[k]===true?"":a[k]); } for(let i=2;i<arguments.length;i++){ const c=arguments[i]; if(c!=null) e.append(c); } return e; }
-function spCfg(){ return studyData.cfg; }
-function spTrackOf(id){ return spCfg().tracks.find(t=>t.id===id)||null; }
-function spName(id){ const t=spTrackOf(id); return t?t.name:(id==="_other"?"Other":"—"); }
-function spPad(n){ return (n<10?"0":"")+n; }
-function spDkey(ms){ const d=new Date(ms); return d.getFullYear()+"-"+spPad(d.getMonth()+1)+"-"+spPad(d.getDate()); }
-function spKms(k){ return new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)).getTime(); }
-function spAddDay(k,n){ return spDkey(spKms(k)+(n==null?1:n)*864e5); }
-function spDow(k){ return new Date(spKms(k)).getDay(); }
-function spNice(k){ const d=new Date(spKms(k)); return SP_WD[d.getDay()]+" "+SP_MON[d.getMonth()]+" "+d.getDate(); }
-function spHm(ms){ const d=new Date(ms); return spPad(d.getHours())+":"+spPad(d.getMinutes()); }
-function spFdur(ms){ const m=Math.round(ms/6e4); if(m<60) return m+" min"; return Math.floor(m/60)+" h "+spPad(m%60)+" min"; }
-function spFclock(ms){ const s=Math.max(0,Math.floor(ms/1e3)); return Math.floor(s/3600)+":"+spPad(Math.floor(s/60)%60)+":"+spPad(s%60); }
-function spFh(m){ return (Math.round(m/6)/10)+" h"; }
-function spPunches(k){ return (studyData.days[k]&&studyData.days[k].punches)||[]; }
-function spState(p){ if(!p.length) return "out"; const k=p[p.length-1].k; return k==="brk"?"brk":(k==="out"?"out":"in"); }
-function spTotals(p,now){ let study=0,brk=0,mode="out",t0=0; for(const x of p){ if(mode==="in")study+=x.t-t0; else if(mode==="brk")brk+=x.t-t0; mode=x.k==="brk"?"brk":(x.k==="out"?"out":"in"); t0=x.t; } if(mode==="in")study+=now-t0; else if(mode==="brk")brk+=now-t0; return {study:Math.max(0,study),brk:Math.max(0,brk),mode,since:t0}; }
-function spBySubject(p,now,acc){ let mode="out",t0=0,tr="_other"; for(const x of p){ if(mode==="in")acc[tr]=(acc[tr]||0)+(x.t-t0); if(x.k==="in"&&x.tr)tr=x.tr; mode=x.k==="brk"?"brk":(x.k==="out"?"out":"in"); t0=x.t; } if(mode==="in")acc[tr]=(acc[tr]||0)+(now-t0); }
-function spStudiedDay(k){ return spTotals(spPunches(k),Date.now()).study>0; }
-function spStreaks(){ const today=spDkey(Date.now()); let start=today;
-  if(!spStudiedDay(today)){ start=spAddDay(today,-1); if(!spStudiedDay(start)) start=null; }
-  let cur=0; if(start){ let k=start; while(spStudiedDay(k)){ cur++; k=spAddDay(k,-1); } }
-  const keys=Object.keys(studyData.days).filter(spStudiedDay).sort(); let best=0,run=0,prev=null;
-  for(const k of keys){ run=(prev&&spAddDay(prev,1)===k)?run+1:1; if(run>best)best=run; prev=k; }
-  return {cur,best}; }
-function spActiveKey(){ const t=spDkey(Date.now()),y=spAddDay(t,-1),yp=spPunches(y); if(yp.length&&spState(yp)!=="out"&&!spPunches(t).length&&Date.now()-yp[yp.length-1].t<16*36e5) return y; return t; }
-function spSetDay(k,p){ studyData.days[k]={punches:p,note:(studyData.days[k]&&studyData.days[k].note)||""}; }
-function spDoPunch(kind){ if(studyRO()||!studyData) return; const k=spActiveKey(),p=spPunches(k).slice(),st=spState(p);
-  if((kind==="in"&&st!=="out")||(kind==="brk"&&st!=="in")||(kind==="back"&&st!=="brk")||(kind==="out"&&st==="out")) return;
-  const e={t:Date.now(),k:kind}; if(kind==="in")e.tr=studyTrack||((spCfg().tracks[0]||{}).id)||"_other"; p.push(e); spSetDay(k,p); studySave(); renderStudy(); }
-function spUndo(){ if(studyRO()) return; const k=spActiveKey(),p=spPunches(k).slice(); if(!p.length) return; p.pop(); spSetDay(k,p); studySave(); renderStudy(); }
-function spRetime(i,val){ if(!/^\d\d:\d\d$/.test(val)) return; const k=spActiveKey(),p=spPunches(k).map(x=>({t:x.t,k:x.k,tr:x.tr}));
-  const lo=i>0?p[i-1].t:-Infinity, hi=i<p.length-1?p[i+1].t:Date.now()+6e4; const d=new Date(p[i].t); d.setHours(+val.slice(0,2),+val.slice(3),0,0);
-  const base=d.getTime(), c=[base,base-864e5,base+864e5].filter(t=>t>=lo&&t<=hi)[0];
-  if(c==null){ studyEditMsg="That time is out of order with the punches around it."; renderStudy(); return; }
-  studyEditMsg=""; p[i].t=c; p.forEach(x=>{ if(x.tr==null) delete x.tr; }); spSetDay(k,p); studySave(); renderStudy(); }
-function spSaveNote(v){ const k=spActiveKey(); studyData.days[k]={punches:spPunches(k),note:(v||"").slice(0,600)}; studySave(); }
-
-function studyInit(){ if(studyInitP) return studyInitP; studyInitP=(async()=>{ studyInited=true; studyAvail=await apiStudyProbe(); const tab=$("#studyTab"); if(tab) tab.style.display=studyAvail?"":"none"; })(); return studyInitP; }
-// Land on the Study tab after sign-in when the user picked it on the gate; waits for the feature probe.
-function studyLand(){ if(signinDest!=="study") return; studyInit().then(()=>{ if(studyAvail) setView("study"); }); }
-async function studyLoad(){ if(!studyAvail) return; const ms=memberList();
-  if(!studyMe||!ms.includes(studyMe)) studyMe=(clockMe&&ms.includes(clockMe))?clockMe:(ms[0]||clockMe||"");
-  if(!studyMe){ studyData=spNormalize({}); renderStudy(); return; }
-  try{ const d=await apiStudyLoad(studyMe); studyData=spNormalize(d); }catch(e){ studyData=spNormalize({}); }
-  renderStudy(); }
-function studySave(){ if(!studyAvail||!studyMe||!studyData) return; clearTimeout(studySaveT);
-  studySaveT=setTimeout(async()=>{ try{ await apiStudySave(studyMe,{cfg:studyData.cfg,days:studyData.days}); }catch(e){ toast("Couldn't save your study plan — check your connection."); } }, 500); }
-function startStudyTick(){ stopStudyTick(); studyTimer=setInterval(()=>{ if(curView==="study"&&!document.hidden&&studyData){ const k=spActiveKey(),tt=spTotals(spPunches(k),Date.now()),el=$("#spBig"); if(el){ el.textContent = tt.mode==="brk"?spFclock(Date.now()-tt.since):spFclock(tt.study); el.classList.toggle("run",tt.mode!=="out"); } } },1000); }
-function stopStudyTick(){ if(studyTimer){ clearInterval(studyTimer); studyTimer=null; } }
-
-function spClockCard(ro){
-  const k=spActiveKey(),p=spPunches(k),now=Date.now(),tt=spTotals(p,now),st=tt.mode,tracks=spCfg().tracks,sk=spStreaks();
-  if(!studyTrack||!(spTrackOf(studyTrack)||studyTrack==="_other")) studyTrack=(tracks[0]||{}).id||"_other";
-  const sel=spH("select",{class:"sp-sel",disabled:ro?true:false,on:{change:e=>{ studyTrack=e.target.value; }}});
-  tracks.forEach(t=>sel.append(spH("option",{value:t.id,text:t.name,selected:t.id===studyTrack?true:false})));
-  sel.append(spH("option",{value:"_other",text:"Other",selected:studyTrack==="_other"?true:false}));
-  const plist=spH("div",{class:"sp-plist"});
-  p.forEach((x,i)=>plist.append(spH("div",{class:"sp-prow"}, spH("span",{class:"sp-mut",text:SP_KIND[x.k]}),
-    spH("input",{type:"time",value:spHm(x.t),disabled:ro?true:false,on:{change:e=>spRetime(i,e.target.value)}}),
-    x.k==="in"&&x.tr?spH("span",{class:"sp-mut",text:spName(x.tr)}):null )));
-  if(studyEditMsg) plist.append(spH("div",{class:"sp-err",text:studyEditMsg}));
-  const note=spH("textarea",{class:"sp-note",rows:"2",maxlength:"600",placeholder:"What you finished, what is stuck",disabled:ro?true:false});
-  note.value=(studyData.days[k]&&studyData.days[k].note)||""; note.addEventListener("change",e=>spSaveNote(e.target.value));
-  return spH("div",{class:"sp-card"},
-    spH("div",{class:"sp-row sp-bl"}, spH("h3",{text:"Study clock"}), spH("span",{class:"sp-pill "+(st==="in"?"in":st==="brk"?"brk":""),text:st==="in"?"Studying":st==="brk"?"On break":"Off the clock"})),
-    spH("div",null, spH("div",{class:"sp-big"+(st!=="out"?" run":""),id:"spBig",text:st==="brk"?spFclock(now-tt.since):spFclock(tt.study)}), spH("div",{class:"sp-mut sp-sm",text:k===spDkey(now)?"studied today":"studied in the session that began "+spNice(k)})),
-    spH("div",{class:"sp-sub"}, spH("span",null,(sk.cur>0?"🔥 ":"")+"Streak ",spH("b",{text:sk.cur+(sk.cur===1?" day":" days")}), sk.best>sk.cur?spH("span",{class:"sp-mut",text:" · best "+sk.best}):null), spH("span",null,"Breaks ",spH("b",{text:spFdur(tt.brk)})), spH("span",null,"Started ",spH("b",{text:p.length?spHm(p[0].t):"–"}))),
-    spH("label",{class:"sp-field"},"Studying", sel),
-    spH("div",{class:"sp-btns"},
-      spH("button",{class:"sp-btn"+(st==="out"?" primary":""),disabled:(ro||st!=="out"||!tracks.length)?true:false,text:"Punch in",on:{click:()=>spDoPunch("in")}}),
-      spH("button",{class:"sp-btn",disabled:(ro||st==="out")?true:false,text:"Punch out",on:{click:()=>spDoPunch("out")}}),
-      spH("button",{class:"sp-btn",disabled:(ro||st!=="in")?true:false,text:"Start break",on:{click:()=>spDoPunch("brk")}}),
-      spH("button",{class:"sp-btn"+(st==="brk"?" primary":""),disabled:(ro||st!=="brk")?true:false,text:"End break",on:{click:()=>spDoPunch("back")}})),
-    spH("button",{class:"sp-link",disabled:(ro||!p.length)?true:false,text:"Undo last punch",on:{click:spUndo}}),
-    plist,
-    spH("label",{class:"sp-field"},"Note for this day", note));
-}
-function spProgressCard(){
-  const acc={}; Object.keys(studyData.days).forEach(k=>spBySubject(spPunches(k),Date.now(),acc));
-  const box=spH("div",{class:"sp-trackgrid"});
-  spCfg().tracks.forEach(tr=>{ const logged=(acc[tr.id]||0)/36e5, tgt=+spCfg().targets[tr.id]||0;
-    const c=spH("div",{class:"sp-trk"}, spH("div",{class:"sp-trkh"}, spH("span",{class:"sp-dot",style:"background:"+tr.color}), spH("b",{text:tr.name})),
-      spH("div",{class:"sp-sm sp-mono",text:(Math.round(logged*10)/10)+" h"+(tgt?(" of "+tgt+" h"):" logged")}));
-    if(tgt){ c.append(spH("div",{class:"sp-meter"},spH("i",{style:"width:"+Math.min(100,logged/tgt*100).toFixed(1)+"%;background:"+tr.color})));
-      const left=Math.max(0,tgt-logged); c.append(spH("div",{class:"sp-sm sp-mut",text:left>0?((Math.round(left*10)/10)+" h to go"):"Target reached 🎉"})); }
-    box.append(c); });
-  if(acc._other) box.append(spH("div",{class:"sp-trk"}, spH("div",{class:"sp-trkh"},spH("span",{class:"sp-dot"}),spH("b",{text:"Other"})), spH("div",{class:"sp-sm sp-mono",text:(Math.round(acc._other/36e5*10)/10)+" h logged"})));
-  if(!spCfg().tracks.length) box.append(spH("div",{class:"sp-mut sp-sm",text:"Add subjects under ⚙ Edit plan."}));
-  const card=spH("div",{class:"sp-card"}, spH("h3",{text:"Progress"}), box);
-  const list=spCfg().milestones.slice().sort((a,b)=>(a.date||"")<(b.date||"")?-1:1), t=spDkey(Date.now());
-  card.append(spH("h4",{class:"sp-h4",text:"Milestones"}));
-  if(!list.length){ card.append(spH("div",{class:"sp-sm sp-mut",text:"None yet — add some under ⚙ Edit plan."})); return card; }
-  const ml=spH("ul",{class:"sp-miles"});
-  list.forEach(m=>{ const late=!m.done&&m.date&&m.date<t;
-    ml.append(spH("li",null, spH("label",null,
-      spH("input",{type:"checkbox",checked:m.done?true:false,disabled:studyRO()?true:false,on:{change:e=>{ m.done=e.target.checked; studySave(); renderStudy(); }}}),
-      spH("span",{class:"sp-d sp-mono",text:m.date?(SP_MON[+m.date.slice(5,7)-1]+" "+(+m.date.slice(8))):"—"}),
-      spH("span",{class:late?"sp-late":null,text:m.label+(late?" (past due)":"")}) ))); });
-  card.append(ml); return card;
-}
-function spWeekCard(){
-  const t=spDkey(Date.now()); let max=1,sum=0; const rows=[];
-  for(let i=6;i>=0;i--){ const k=spAddDay(t,-i), st=spTotals(spPunches(k),Date.now()).study/6e4; rows.push([k,st]); max=Math.max(max,st); sum+=st; }
-  max*=1.12; const wk=spH("div",{class:"sp-week"});
-  rows.forEach(r=>{ const bar=spH("div",{class:"sp-bar"},spH("i",{style:"height:"+(r[1]/max*100).toFixed(1)+"%"}));
-    wk.append(spH("div",{class:"sp-col"+(r[0]===t?" sp-today":"")}, spH("span",{class:"sp-sm sp-mono",text:spFh(r[1])}), bar, spH("b",{text:SP_WD[spDow(r[0])]}))); });
-  return spH("div",{class:"sp-card"}, spH("div",{class:"sp-row sp-bl"},spH("h3",{text:"Last 7 days"}),spH("span",{class:"sp-sm sp-mono",text:spFh(sum)+" studied"})), wk);
-}
-function spCsvCell(v){ v=(v==null?"":String(v)); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
-function spExportCsv(){
-  const keys=Object.keys(studyData.days).filter(k=>spPunches(k).length).sort();
-  if(!keys.length){ toast("No study sessions to export yet."); return; }
-  const rows=[["Date","Weekday","Studied (h)","Breaks (h)","First in","Last out","Subjects","Note"]];
-  keys.forEach(k=>{ const p=spPunches(k),tt=spTotals(p,Date.now()),acc={}; spBySubject(p,Date.now(),acc);
-    const subs=Object.keys(acc).map(id=>spName(id)+"="+(Math.round(acc[id]/36e5*100)/100)).join("; "),last=p[p.length-1];
-    rows.push([k, SP_WD[spDow(k)], Math.round(tt.study/36e5*100)/100, Math.round(tt.brk/36e5*100)/100, spHm(p[0].t), last.k==="out"?spHm(last.t):"(open)", subs, (studyData.days[k]&&studyData.days[k].note)||""]); });
-  const csv="﻿"+rows.map(r=>r.map(spCsvCell).join(",")).join("\r\n");
-  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
-  a.href=url; a.download="study-hours-"+((studyMe||"me").replace(/[^a-z0-9]+/gi,"-")||"me")+"-"+spDkey(Date.now())+".csv";
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
-  toast("Exported "+keys.length+" day"+(keys.length===1?"":"s")+" of study hours.");
-}
-function spLogCard(){
-  const keys=Object.keys(studyData.days).filter(k=>spPunches(k).length||(studyData.days[k]&&studyData.days[k].note)).sort().reverse().slice(0,20);
-  const tb=spH("tbody");
-  if(!keys.length) tb.append(spH("tr",null,spH("td",{colspan:"5",class:"sp-mut",text:"No study sessions yet."})));
-  keys.forEach(k=>{ const p=spPunches(k),tt=spTotals(p,Date.now()),last=p[p.length-1]||{k:"out",t:0},nt=(studyData.days[k]&&studyData.days[k].note)||"",tr=p.length&&p[0].tr?spName(p[0].tr)+": ":"";
-    tb.append(spH("tr",null, spH("td",{text:spNice(k)}), spH("td",{class:"sp-mono",text:p.length?spHm(p[0].t):"–"}),
-      spH("td",{class:"sp-mono",text:!p.length?"–":(last.k==="out"?spHm(last.t):"open")}), spH("td",{class:"sp-mono",text:spFdur(tt.study)}),
-      spH("td",{class:"sp-mut"}, tr+p.map(x=>SP_KIND[x.k]+" "+spHm(x.t)).join(" · "), nt?spH("span",{class:"sp-lognote",text:nt}):null) )); });
-  const tbl=spH("table",{class:"sp-table"}, spH("thead",null,spH("tr",null,spH("th",{text:"Day"}),spH("th",{text:"In"}),spH("th",{text:"Out"}),spH("th",{text:"Studied"}),spH("th",{text:"Sessions & note"}))), tb);
-  return spH("div",{class:"sp-card"}, spH("div",{class:"sp-row sp-bl"}, spH("h3",{text:"Study log"}), spH("button",{class:"sp-tbtn",disabled:keys.length?false:true,text:"⬇ Export CSV",title:"Download your study hours as a CSV",on:{click:spExportCsv}})), spH("div",{class:"sp-logwrap"},tbl));
-}
-function spSetupCard(){
-  const cfg=spCfg(), card=spH("div",{class:"sp-card"});
-  card.append(spH("div",{class:"sp-row sp-bl"}, spH("h3",{text:"Edit your study plan"}), spH("button",{class:"sp-tbtn on",text:"✓ Done",on:{click:()=>{ studySetup=false; renderStudy(); }}})));
-  card.append(spH("h4",{class:"sp-h4",text:"Subjects & hour targets"}));
-  const sb=spH("div");
-  cfg.tracks.forEach(tr=>{ sb.append(spH("div",{class:"sp-edit"},
-    spH("input",{type:"color",value:tr.color,on:{input:e=>{ tr.color=e.target.value; studySave(); }}}),
-    spH("input",{type:"text",class:"sp-tname",value:tr.name,maxlength:"40",placeholder:"Subject",on:{input:e=>{ tr.name=e.target.value; studySave(); }}}),
-    spH("input",{type:"number",class:"sp-tnum",min:"0",step:"5",value:cfg.targets[tr.id]||"",placeholder:"hrs",on:{input:e=>{ const v=+e.target.value; if(v>0)cfg.targets[tr.id]=v; else delete cfg.targets[tr.id]; studySave(); }}}),
-    spH("button",{class:"sp-x",text:"×",title:"Remove",on:{click:()=>{ cfg.tracks=cfg.tracks.filter(x=>x!==tr); delete cfg.targets[tr.id]; studySave(); renderStudy(); }}}) )); });
-  card.append(sb);
-  card.append(spH("button",{class:"sp-add",text:"+ Add subject",on:{click:()=>{ if(cfg.tracks.length>=12) return; cfg.tracks.push({id:spTid(),name:"New subject",color:SP_PAL[cfg.tracks.length%SP_PAL.length]}); studySave(); renderStudy(); }}}));
-  card.append(spH("h4",{class:"sp-h4",text:"Milestones"}));
-  const mb=spH("div");
-  cfg.milestones.forEach(m=>{ mb.append(spH("div",{class:"sp-edit"},
-    spH("input",{type:"date",value:m.date||"",on:{change:e=>{ m.date=e.target.value; studySave(); }}}),
-    spH("input",{type:"text",class:"sp-tname",value:m.label,maxlength:"80",placeholder:"What is due",on:{input:e=>{ m.label=e.target.value; studySave(); }}}),
-    spH("button",{class:"sp-x",text:"×",title:"Remove",on:{click:()=>{ cfg.milestones=cfg.milestones.filter(x=>x!==m); studySave(); renderStudy(); }}}) )); });
-  card.append(mb);
-  card.append(spH("button",{class:"sp-add",text:"+ Add milestone",on:{click:()=>{ cfg.milestones.push({id:spTid(),date:"",label:"New milestone",done:false}); studySave(); renderStudy(); }}}));
-  return card;
-}
-function renderStudy(){
-  const wrap=$("#studyWrap"); if(!wrap||!studyData) return; wrap.textContent="";
-  const ms=memberList(), ro=studyRO();
-  const memSel=spH("select",{class:"sp-sel",on:{change:e=>{ studyMe=e.target.value; localStorage.setItem("eh_clockme",studyMe); studyLoad(); }}});
-  (ms.length?ms:[studyMe||"—"]).forEach(m=>memSel.append(spH("option",{value:m,text:m,selected:m===studyMe?true:false})));
-  wrap.append(spH("div",{class:"sp-head"},
-    spH("div",{class:"sp-hl"}, spH("b",{text:"Study plan"}), spH("span",{class:"sp-mut",text:" · private to each member"})),
-    spH("label",{class:"sp-who"}, "Whose: ", memSel),
-    spH("button",{class:"sp-tbtn"+(studySetup?" on":""),text:studySetup?"✓ Done":"⚙ Edit plan",on:{click:()=>{ studySetup=!studySetup; renderStudy(); }}}) ));
-  if(ro) wrap.append(spH("div",{class:"sp-banner",text:"Admin view — the study clock is read-only here."}));
-  if(studySetup){ wrap.append(spSetupCard()); return; }
-  wrap.append(spClockCard(ro));
-  wrap.append(spProgressCard());
-  wrap.append(spWeekCard());
-  wrap.append(spLogCard());
-}
 
 /* ====================== BUDGET ====================== */
 const num=x=>+x||0;
