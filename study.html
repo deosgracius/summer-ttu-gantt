@@ -267,7 +267,7 @@ function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===nu
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 
 /* ===================== the owner's engineering plan (baked; claimed by code) ===================== */
-var NAMES={c:"C & embedded",f:"FPGA",n:"Cisco",p:"Per Scholas",o:"Other",
+var NAMES={c:"C & embedded",f:"FPGA",n:"Cisco",p:"Per Scholas",church:"Church",o:"Other",
  p2net:"Networking core (CCNA)",p2bgp:"BGP & data-center fabrics",p2auto:"Network automation",p2aws:"AWS networking",p2opt:"Optical transport",p2flag:"Flagship project 1",p2emb:"Embedded core",p2fpga:"FPGA core",p2lin:"Embedded Linux essentials"};
 var ENG_START="2026-12-11", ENG_END="2027-03-14";
 var UNITS={
@@ -342,24 +342,48 @@ function subName(id){ if(NAMES[id])return NAMES[id]; var t=(DATA.custom&&DATA.cu
 function subColor(id){ var e=ENG_SUBJECTS.find(function(s){return s.id===id;}); if(e)return e.color; var t=(DATA.custom&&DATA.custom.subjects||[]).find(function(s){return s.id===id;}); return t?t.color:"var(--p)"; }
 
 /* ===================== engineering schedule (Phase 1) ===================== */
+// Primary lesson track for a calendar day: C & FPGA alternate across weekdays and
+// Saturday, Cisco on Sundays. One track per day keeps the 48-day pacing sane.
+function primaryTrack(k){
+  if(k<ENG_START||k>ENG_END)return null;
+  var w=dow(k);
+  if(w===0)return "n";
+  return w%2===0?"c":"f";
+}
 function sched(k){
   if(k<ENG_START||k>ENG_END)return [];
   var w=dow(k),o=[];
+  // Winter break (Dec 21 – Jan 3): Per Scholas paused, study all three tracks.
   if(k>="2026-12-21"&&k<="2027-01-03"){
     o.push({s:"03:00",e:"08:00",t:"c"},{s:"14:00",e:"18:00",t:"f"});
     if(k!=="2027-01-03")o.push({s:"22:30",e:"02:30",t:"n"});
     return o;
   }
-  o.push({s:"02:30",e:"08:00",t:w===0?"n":(w%2===0?"c":"f")});
-  if(w>=1&&w<=5&&k<="2027-03-12")o.push({s:"09:00",e:"16:00",t:"p"});
+  var tr=primaryTrack(k);
+  if(w===6){                 // Saturday: 14 h study / 10 h rest
+    o.push({s:"09:00",e:"12:00",t:tr},{s:"14:00",e:"18:00",t:tr},{s:"18:00",e:"01:00",t:tr});
+  }else if(w===0){           // Sunday: church 08:00–13:00, then 10 h study
+    o.push({s:"08:00",e:"13:00",t:"church"},{s:"13:00",e:"16:00",t:tr},{s:"18:00",e:"01:00",t:tr});
+  }else{                     // Mon–Fri: Per Scholas by day + study 18:00–01:00 (7 h)
+    if(k<="2027-03-12")o.push({s:"09:00",e:"16:00",t:"p"});
+    o.push({s:"18:00",e:"01:00",t:tr});
+  }
   return o;
 }
 function blkDur(b){var m=mins(b.e)-mins(b.s);return m<=0?m+1440:m;}
-function planned(k){var m=0;sched(k).forEach(function(b){if(b.t!=="p")m+=blkDur(b);});return m;}
+function planned(k){var m=0;sched(k).forEach(function(b){if(b.t!=="p"&&b.t!=="church")m+=blkDur(b);});return m;}
 function expected(tr,k){
-  var n=0,d;if(k>ENG_END)k=ENG_END;
-  for(d=ENG_START;d<=k;d=addDay(d))sched(d).forEach(function(b){if(b.t===tr)n+=(tr==="n"?blkDur(b)/60:1);});
-  if(tr==="n")return Math.min(CISCO_FLAT.length,Math.floor(n/2.5));
+  var d;if(k>ENG_END)k=ENG_END;
+  if(tr==="n"){
+    var hh=0;
+    for(d=ENG_START;d<=k;d=addDay(d))sched(d).forEach(function(b){if(b.t==="n")hh+=blkDur(b)/60;});
+    return Math.min(CISCO_FLAT.length,Math.floor(hh/2.5));
+  }
+  var n=0;
+  for(d=ENG_START;d<=k;d=addDay(d)){
+    if(d>="2026-12-21"&&d<="2027-01-03")n++;     // break studies both C and FPGA
+    else if(primaryTrack(d)===tr)n++;
+  }
   return Math.min(48,n);
 }
 
@@ -477,7 +501,7 @@ function todayBlock(){
   var seen={},nextCard=null;
   bl.forEach(function(b){var s=mins(b.s),e=mins(b.e),on=e>s?(nowM>=s&&nowM<e):(nowM>=s||nowM<e);
     ul.append(h("li",{class:on?"now":null},h("span",{class:"dot "+(b.t==="p"?"":b.t)}),h("span",{class:"t",text:b.s+"–"+b.e}),h("span",{text:NAMES[b.t]}),on?h("span",{class:"ntag",text:"NOW"}):null));
-    if(b.t!=="p"&&!seen[b.t]){seen[b.t]=1;if(!nextCard)nextCard=lessonNext(b.t);}});
+    if(b.t!=="p"&&b.t!=="church"&&!seen[b.t]){seen[b.t]=1;if(!nextCard)nextCard=lessonNext(b.t);}});
   wrap.append(ul);
   if(nextCard)wrap.append(nextCard);
   return wrap;
