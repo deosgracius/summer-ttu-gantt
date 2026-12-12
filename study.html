@@ -139,6 +139,12 @@ details[open]>summary::before{content:"▾ "}
 .ticks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;margin:8px 0 4px}
 .ticks label,.miles label{display:flex;gap:8px;align-items:center;font-size:13px}
 .unit-p{font-size:12.5px;color:var(--txt2);margin:7px 0 2px} .unit-g{font-size:12px;color:var(--mut);margin:0 0 4px}
+.modlist{display:flex;flex-direction:column;margin:8px 0 2px}
+.modrow{padding:7px 0;border-top:1px solid var(--line)}
+.modrow:first-child{border-top:0}
+.modrow label{display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer}
+.modrow label b{font-weight:600}
+.mdet{margin:3px 0 0 24px;font-size:12px;color:var(--mut);line-height:1.45}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:12px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .miles{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
@@ -293,11 +299,61 @@ var UNITS={
  ]
 };
 var CISCO=[
- ["n1","Introduction to Networks (ITN)",["Networking Today","Basic Switch and End Device Configuration","Protocols and Models","Physical Layer","Number Systems","Data Link Layer","Ethernet Switching","Network Layer","Address Resolution","Basic Router Configuration","IPv4 Addressing","IPv6 Addressing","ICMP","Transport Layer","Application Layer","Network Security Fundamentals","Build a Small Network"]],
- ["n2","Switching, Routing and Wireless Essentials (SRWE)",["Basic Device Configuration","Switching Concepts","VLANs","Inter-VLAN Routing","STP Concepts","EtherChannel","DHCPv4","SLAAC and DHCPv6","FHRP Concepts","LAN Security Concepts","Switch Security Configuration","WLAN Concepts","WLAN Configuration","Routing Concepts","IP Static Routing","Troubleshoot Static and Default Routes"]],
- ["n3","Enterprise Networking, Security and Automation (ENSA)",["Single-Area OSPFv2 Concepts","Single-Area OSPFv2 Configuration","Network Security Concepts","ACL Concepts","ACLs for IPv4 Configuration","NAT for IPv4","WAN Concepts","VPN and IPsec Concepts","QoS Concepts","Network Management","Network Design","Network Troubleshooting","Network Virtualization","Network Automation"]]
+ ["n1","Introduction to Networks (ITN)",[
+  ["Networking Today","Network types and components, topologies, the internet, and what makes a network reliable; trends like BYOD and cloud."],
+  ["Basic Switch and End Device Configuration","Cisco IOS access and CLI navigation; set hostnames and passwords, save the config, and give a device a management IP."],
+  ["Protocols and Models","Rules of communication, protocol suites, and the TCP/IP vs OSI reference models; how data is encapsulated."],
+  ["Physical Layer","Purpose of the physical layer; copper/UTP, fiber-optic, and wireless media, with cabling standards."],
+  ["Number Systems","Binary and hexadecimal, and converting to and from decimal — the math behind addressing."],
+  ["Data Link Layer","Purpose of the data link layer, LAN/WAN topologies, media access control, and frame structure."],
+  ["Ethernet Switching","Ethernet frames and MAC addresses; how a switch builds its MAC address table and forwards frames."],
+  ["Network Layer","IPv4 and IPv6 packets, how a host decides to route, and how a router uses its routing table."],
+  ["Address Resolution","ARP for IPv4 and Neighbor Discovery for IPv6 — mapping IP addresses to MAC addresses."],
+  ["Basic Router Configuration","Configure router interfaces and a default gateway, then verify end-to-end connectivity."],
+  ["IPv4 Addressing","Address structure and subnet masks; subnetting and VLSM; unicast, broadcast, and multicast."],
+  ["IPv6 Addressing","Why IPv6; address types (GUA, LLA), and host configuration via SLAAC and DHCPv6."],
+  ["ICMP","ICMP message types and using ping and traceroute to test and trace connectivity."],
+  ["Transport Layer","TCP vs UDP, ports, reliability and flow control, and the TCP three-way handshake."],
+  ["Application Layer","Application/presentation/session layers and common protocols: HTTP, DNS, DHCP, email, FTP."],
+  ["Network Security Fundamentals","Common threats and attacks, mitigation techniques, and basic device hardening."],
+  ["Build a Small Network","Device selection and redundancy; verification and troubleshooting commands; config backups."]
+ ]],
+ ["n2","Switching, Routing and Wireless Essentials (SRWE)",[
+  ["Basic Device Configuration","Initial switch and router setup, enabling SSH, and configuring port security."],
+  ["Switching Concepts","Frame forwarding, collision and broadcast domains, and store-and-forward vs cut-through."],
+  ["VLANs","VLAN types and 802.1Q trunking; configure and verify VLANs and trunk links."],
+  ["Inter-VLAN Routing","Router-on-a-stick and layer-3 switch SVIs; configure and troubleshoot inter-VLAN routing."],
+  ["STP Concepts","Why spanning tree; root bridge election, port roles and states, and Rapid PVST+."],
+  ["EtherChannel","Link aggregation with LACP and PAgP; configure, verify, and troubleshoot EtherChannel."],
+  ["DHCPv4","DHCP operation; configure a Cisco router as a DHCPv4 server and as a relay agent."],
+  ["SLAAC and DHCPv6","IPv6 host address assignment — stateless SLAAC and stateless/stateful DHCPv6."],
+  ["FHRP Concepts","First-hop redundancy for default-gateway failover, focusing on HSRP operation."],
+  ["LAN Security Concepts","Endpoint and layer-2 threats, security best practices, AAA, and 802.1X."],
+  ["Switch Security Configuration","Mitigate VLAN, DHCP, ARP, and STP attacks with port security, DHCP snooping, and DAI."],
+  ["WLAN Concepts","Wireless standards and components, CAPWAP, channel management, and WLAN security."],
+  ["WLAN Configuration","Configure WLANs on a wireless LAN controller with WPA2, plus basic troubleshooting."],
+  ["Routing Concepts","How routers forward packets and determine paths; static vs dynamic routing."],
+  ["IP Static Routing","Configure IPv4/IPv6 static, default, and floating static routes."],
+  ["Troubleshoot Static and Default Routes","Diagnose and fix common static and default routing problems."]
+ ]],
+ ["n3","Enterprise Networking, Security and Automation (ENSA)",[
+  ["Single-Area OSPFv2 Concepts","OSPF features and packet types, forming neighbor adjacencies, and DR/BDR election."],
+  ["Single-Area OSPFv2 Configuration","Configure OSPF with the network command, set the router-id, tune cost/metric, and verify."],
+  ["Network Security Concepts","Threat actors and attack types, malware, and layered defense with the security onion."],
+  ["ACL Concepts","Standard vs extended ACLs, wildcard masks, and where to place access lists."],
+  ["ACLs for IPv4 Configuration","Configure standard and extended, numbered and named IPv4 ACLs."],
+  ["NAT for IPv4","Static and dynamic NAT and PAT; configure and verify address translation."],
+  ["WAN Concepts","WAN technologies and operations; traditional and modern connectivity options."],
+  ["VPN and IPsec Concepts","VPN types and the IPsec framework — confidentiality, integrity, and authentication."],
+  ["QoS Concepts","Traffic characteristics, queuing, classification and marking, and QoS models."],
+  ["Network Management","CDP and LLDP, NTP, SNMP, and syslog; managing config files and IOS images."],
+  ["Network Design","Hierarchical design for scalable, resilient networks and enterprise architecture."],
+  ["Network Troubleshooting","Documentation, troubleshooting methodologies and tools, and worked scenarios."],
+  ["Network Virtualization","Cloud and virtualization, software-defined networking, and controllers."],
+  ["Network Automation","Automation overview, data formats (JSON/YAML/XML), REST APIs, Ansible, and intent-based networking."]
+ ]]
 ];
-var CISCO_FLAT=[];CISCO.forEach(function(c){c[2].forEach(function(m,i){CISCO_FLAT.push({id:c[0]+"-"+(i+1),course:c[1],name:m,no:i+1});});});
+var CISCO_FLAT=[];CISCO.forEach(function(c){c[2].forEach(function(m,i){CISCO_FLAT.push({id:c[0]+"-"+(i+1),course:c[1],name:m[0],detail:m[1],no:i+1});});});
 var P2=[["p2net","1. Networking core",50,"CCNA review, timed labs, practice exams, exam (the three courses finish in Phase 1)."],["p2bgp","2. BGP and data-center fabrics",90,"BGP attributes, policy, route reflectors; leaf-spine, ECMP, EVPN-VXLAN; Containerlab with FRRouting; Linux networking."],["p2auto","3. Network automation",50,"Python with Netmiko, NAPALM and gNMI."],["p2aws","4. AWS networking",100,"VPC, Transit Gateway, Direct Connect, CloudWatch, IAM — all in Terraform."],["p2opt","5. Optical transport",45,"Dispersion, DWDM, amplifiers, OSNR, ROADMs, coherent optics, 400G pluggables; GNPy."],["p2flag","6. Flagship project 1",120,"Optical telemetry and automated BGP failover: BER logic and Ethernet framing on the Basys 3, a real fiber link, Containerlab BGP, CloudWatch, Terraform."],["p2emb","7. Embedded core",350,"Hard C projects, FreeRTOS internals, signed A/B bootloader (Capstone 2)."],["p2fpga","8. FPGA core",350,"Timing closure, clock-domain crossing, AXI, the RV32I SoC (Capstone 1), verification, VHDL."],["p2lin","10. Embedded Linux essentials",120,"Buildroot, device tree, one kernel driver."]];
 var WAVES=[["1","Mar 15 – Apr 4","225","CCNA review and exam; BGP and data-center fabrics; network automation; start AWS networking.","CCNA"],["2","Apr 5 – Jun 20","265","Finish AWS networking; optical transport theory; flagship project 1.","Cloud and optical roles — apply from July"],["3","Jun 21 – Dec 5","600","FPGA core and embedded core in alternating four-week blocks, 300 h each; Capstone 1 and Capstone 2 ship.","FPGA / defense and embedded firmware roles"],["4","Dec 6 – Dec 19","—","Buffer: two weeks to finish whatever slipped.","Everything learned"]];
 var MILES=[["m-1","2026-12-30","C foundations library done"],["m-2","2026-12-31","First design running on the Basys 3"],["m-3","2027-01-25","RV32I single-cycle core passes the official tests"],["m-4","2027-02-17","Pipelined RV32I passes the official tests"],["m-5","2027-02-27","Sensor data logger v1 shipped"],["m-7","2027-03-12","Per Scholas ends: CFOT and OSHA 10"],["m-6","2027-03-13","Motor controller shipped"],["m-8","2027-03-14","Cisco courses 1 to 3 finished"]];
@@ -515,7 +571,8 @@ function lessonNext(tr){
       h("button",{class:"btn",style:"margin-top:8px;max-width:220px",text:"Mark day "+d+" done",on:{click:function(){setDone(tr+"-"+d,true);}}}));}
   if(tr==="n"){var m=nextMod();if(!m)return h("div",{class:"nextup"},h("h4",{text:"Cisco: all three courses done ✓"}));
     return h("div",{class:"nextup"},h("h4",{text:"Next — Cisco module "+m.no+": "+m.name}),
-      h("p",{class:"mut",text:m.course+" — read the module, do its Packet Tracer labs, then the quiz."}),
+      h("p",null,h("b",{text:m.course+". "}),m.detail),
+      h("p",{class:"mut",text:"Read the module, do its Packet Tracer labs, then the quiz."}),
       h("button",{class:"btn",style:"margin-top:8px;max-width:240px",text:"Mark module "+m.no+" done",on:{click:function(){setDone(m.id,true);}}}));}
   return null;
 }
@@ -545,9 +602,12 @@ function progressCardEng(){
     h("div",{class:"mono sm",text:cdone+" of "+CISCO_FLAT.length+" modules"}),
     h("div",{class:"meter n"},h("i",{style:"width:"+(cdone/CISCO_FLAT.length*100).toFixed(1)+"%"})),
     paceEl(cdone,expected("n",t),"module"));
-  CISCO.forEach(function(c,ci){var n=0,d=det("ci"+ci,""),tk=h("div",{class:"ticks"});
-    c[2].forEach(function(name,i){var id=c[0]+"-"+(i+1);if(isDone(id))n++;tk.append(tick(id,(i+1)+". "+name));});
-    d.firstChild.textContent=c[1]+" ("+n+"/"+c[2].length+")";d.append(tk);ctrk.append(d);});
+  CISCO.forEach(function(c,ci){var n=0,d=det("ci"+ci,""),ml=h("div",{class:"modlist"});
+    c[2].forEach(function(m,i){var id=c[0]+"-"+(i+1);if(isDone(id))n++;
+      ml.append(h("div",{class:"modrow"},
+        h("label",null,h("input",{type:"checkbox",checked:isDone(id)?true:false,on:{change:function(e){setDone(id,e.target.checked);}}}),h("b",{text:(i+1)+". "+m[0]})),
+        h("div",{class:"mdet",text:m[1]})));});
+    d.firstChild.textContent=c[1]+" ("+n+"/"+c[2].length+")";d.append(ml);ctrk.append(d);});
   card.append(ctrk);
   // hours by subject + milestones
   var acc={};Object.keys(prog().days).forEach(function(k){bySubject(punchesOf(k),Date.now(),acc);});
